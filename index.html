@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jordi van Netten – Android apps</title>
+<meta name="description" content="Android apps by Jordi van Netten, with the privacy policy for each app.">
+<link rel="canonical" href="https://jordimeije.com/">
+<link rel="icon" href="scroll-patrol-icon.png">
+<style>
+:root{color-scheme:light;--blue:#0A4FB3;--ink:#0B1B36;--yellow:#FFC425}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.6 system-ui,"Segoe UI",Roboto,sans-serif}
+h1,h2{margin:0;line-height:1.08;letter-spacing:-.02em;font-weight:800;text-wrap:balance}
+h1{font-size:clamp(2.5rem,6vw,3.75rem)}
+h2{font-size:clamp(1.9rem,4vw,2.6rem)}
+p{margin:0;max-width:34rem}
+img{display:block;max-width:100%;height:auto}
+header,.app>div,footer{width:min(100% - 2.5rem,62rem);margin-inline:auto}
+header{padding-block:clamp(2.5rem,7vw,4.5rem) clamp(2rem,5vw,3.25rem)}
+header p{margin-top:.9rem;font-size:1.2rem}
+.app{background:var(--blue);color:#fff}
+.app>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,21rem);gap:clamp(2rem,7vw,6rem);padding-top:clamp(2.5rem,6vw,4.5rem)}
+.app>div>div{align-self:center;padding-bottom:clamp(2.5rem,6vw,4.5rem)}
+.app p{margin-top:1rem}
+.icon{width:84px;margin:-11px 0 .6rem -11px}
+.status{font-weight:700;color:var(--yellow)}
+.app a{display:inline-flex;align-items:center;min-height:48px;margin-top:1.5rem;padding:.6rem 1.4rem;border-radius:12px;background:#fff;color:var(--blue);font-weight:700;text-decoration:none}
+.app a:hover{background:var(--yellow);color:var(--ink)}
+a:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
+.screen{width:100%;align-self:end;border-radius:26px 26px 0 0}
+footer{padding-block:clamp(2.5rem,6vw,4rem)}
+footer h2{font-size:1.5rem}
+footer p{margin-top:.6rem}
+@media(max-width:640px){.app>div{grid-template-columns:minmax(0,1fr);gap:0}.screen{max-width:21rem;margin-inline:auto}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Jordi van Netten</h1>
+  <p>I make Android apps. Here you can find each app and its privacy policy.</p>
+</header>
+
+<main>
+  <!-- Nieuwe app: kopieer deze <section> en pas de tekst, de afbeeldingen en de link aan. -->
+  <section class="app" id="scroll-patrol">
+    <div>
+      <div>
+        <img class="icon" src="scroll-patrol-icon.png" width="84" height="84" alt="">
+        <h2>Scroll Patrol</h2>
+        <p>Set time limits for the apps you choose. When your time is up, a block screen shows when you can go back.</p>
+        <p>No account and no ads. Which apps you use, and for how long, is stored only on your phone.</p>
+        <p class="status">Coming to Google Play</p>
+        <a href="https://scrollpatrol.jordimeije.com/">Scroll Patrol privacy policy</a>
+      </div>
+      <img class="screen" src="scroll-patrol-screen.webp" width="761" height="1100" alt="Scroll Patrol home screen: 38 minutes used today and three limits, one of which has run out.">
+    </div>
+  </section>
+</main>
+
+<footer>
+  <h2>Contact</h2>
+  <p>Questions about an app? Open Feedback in that app and send me a message. Add your email address if you would like a reply.</p>
+</footer>
+</body>
+</html>
