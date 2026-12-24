@@ -2,65 +2,131 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Jordi van Netten – Android apps</title>
-<meta name="description" content="Android apps by Jordi van Netten, with the privacy policy for each app.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Jordi van Netten – Apps and websites</title>
+<meta name="description" content="Portfolio of Jordi van Netten: Pi Trainer, Scroll Patrol, Supermarkt Scan, Puzzel Samen and Brein-CV. Look around inside a black hole, or read it as a quiet page.">
 <link rel="canonical" href="https://www.jordimeije.com/">
-<link rel="icon" href="scroll-patrol-icon.png">
-<style>
-:root{color-scheme:light;--blue:#0A4FB3;--ink:#0B1B36;--yellow:#FFC425}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:#fff;color:var(--ink);font:17px/1.6 system-ui,"Segoe UI",Roboto,sans-serif}
-h1,h2{margin:0;line-height:1.08;letter-spacing:-.02em;font-weight:800;text-wrap:balance}
-h1{font-size:clamp(2.5rem,6vw,3.75rem)}
-h2{font-size:clamp(1.9rem,4vw,2.6rem)}
-p{margin:0;max-width:34rem}
-img{display:block;max-width:100%;height:auto}
-header,.app>div,footer{width:min(100% - 2.5rem,62rem);margin-inline:auto}
-header{padding-block:clamp(2.5rem,7vw,4.5rem) clamp(2rem,5vw,3.25rem)}
-header p{margin-top:.9rem;font-size:1.2rem}
-.app{background:var(--blue);color:#fff}
-.app>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,21rem);gap:clamp(2rem,7vw,6rem);padding-top:clamp(2.5rem,6vw,4.5rem)}
-.app>div>div{align-self:center;padding-bottom:clamp(2.5rem,6vw,4.5rem)}
-.app p{margin-top:1rem}
-.icon{width:84px;margin:-11px 0 .6rem -11px}
-.status{font-weight:700;color:var(--yellow)}
-.app a{display:inline-flex;align-items:center;min-height:48px;margin-top:1.5rem;padding:.6rem 1.4rem;border-radius:12px;background:#fff;color:var(--blue);font-weight:700;text-decoration:none}
-.app a:hover{background:var(--yellow);color:var(--ink)}
-a:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
-.screen{width:100%;align-self:end;border-radius:26px 26px 0 0}
-footer{padding-block:clamp(2.5rem,6vw,4rem)}
-footer h2{font-size:1.5rem}
-footer p{margin-top:.6rem}
-@media(max-width:640px){.app>div{grid-template-columns:minmax(0,1fr);gap:0}.screen{max-width:21rem;margin-inline:auto}}
-</style>
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.jordimeije.com/">
+<meta property="og:title" content="Jordi van Netten – Apps and websites">
+<meta property="og:description" content="Fall into a black hole and find my projects between the bookcases.">
+<meta property="og:image" content="https://www.jordimeije.com/assets/img/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#050302">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/lexend.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/home.css">
+<script>
+// Eerst kiezen tussen 2D en 3D. Wie terugkomt van een projectpagina of via een link binnenkomt, gaat meteen verder.
+(() => {
+  let mode, kind = performance.getEntriesByType('navigation')[0]?.type;
+  try { mode = sessionStorage.getItem('mode'); } catch {}
+  const back = kind === 'back_forward' || (kind !== 'reload' && document.referrer.startsWith(location.origin + '/'));
+  document.documentElement.className = location.hash || (back && mode) ? (mode === '3d' ? 'is-3d' : 'is-2d') : 'is-choice';
+})();
+</script>
+<script type="module" src="/assets/js/home.js"></script>
 </head>
 <body>
-<header>
-  <h1>Jordi van Netten</h1>
-  <p>I make Android apps. Here you can find each app and its privacy policy.</p>
-</header>
+<!-- Het beginscherm: zwart, met de keuze. -->
+<div class="choice" id="choice">
+  <p class="who" id="who">Jordi van&nbsp;Netten</p>
+  <p class="what">I make Android apps and websites.</p>
+  <div class="ways">
+    <button type="button" class="way flat" id="go-2d"><b>2D</b><span>A quiet page. <br>No effects, no sound.</span></button>
+    <button type="button" class="way deep" id="go-3d"><b>3D</b><span>Fall into a black hole. Sound turns on.</span></button>
+  </div>
+  <button type="button" class="vr" id="go-vr" hidden>Enter VR</button>
+</div>
 
-<main>
-  <!-- Nieuwe app: kopieer deze <section> en pas de tekst, de afbeeldingen en de link aan. -->
-  <section class="app" id="scroll-patrol">
-    <div>
-      <div>
-        <img class="icon" src="scroll-patrol-icon.png" width="84" height="84" alt="">
+<!-- 3D: alles wat over het beeld heen ligt. De teksten komen uit de 2D-pagina hieronder. -->
+<div class="stage" id="stage">
+  <canvas id="space" aria-hidden="true"></canvas>
+  <div class="finds" id="finds" role="group" aria-label="Projects between the bookcases"></div>
+  <p class="hint" id="hint"></p>
+  <section class="letter" id="panel" tabindex="-1" aria-label="Contact" hidden></section>
+  <div class="turn" id="turn" role="group" aria-label="Pages" hidden>
+    <button type="button" id="prev">Previous</button>
+    <button type="button" id="shut">Close the book</button>
+    <button type="button" id="next">Next page</button>
+  </div>
+  <div class="tools">
+    <button type="button" id="skip" hidden>Skip the fall</button>
+    <button type="button" id="leave" hidden>Contact</button>
+    <button type="button" id="to-vr" hidden>Enter VR</button>
+    <button type="button" id="to-2d">2D version</button>
+    <button type="button" id="sound" hidden>Sound on</button>
+    <button type="button" id="pause">Pause</button>
+  </div>
+</div>
+
+<!-- 2D: de gewone pagina. Nieuw project: zie "Een project toevoegen" in README.md. -->
+<div class="page">
+  <header>
+    <h1>Jordi van&nbsp;Netten</h1>
+    <p>I make Android apps and websites.</p>
+    <nav aria-label="Projects">
+      <a href="#pi-trainer">Pi Trainer</a>
+      <a href="#scroll-patrol">Scroll Patrol</a>
+      <a href="#supermarkt-scan">Supermarkt Scan</a>
+      <a href="#puzzel-samen">Puzzel Samen</a>
+      <a href="#brein-cv">Brein-CV</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <button type="button" class="btn" id="to-3d" hidden>Fall into the 3D version</button>
+  </header>
+  <main>
+    <article class="work" id="pi-trainer">
+      <a class="cover" href="/pi-trainer/" tabindex="-1" aria-hidden="true"><img src="/assets/img/books/pi-trainer.webp" width="512" height="768" alt=""></a>
+      <div class="say">
+        <h2>Pi Trainer</h2>
+        <p>Learn the decimals of pi by heart. Start anywhere, choose your own block size, and race your record when you feel ready.</p>
+        <p class="facts">Android app. Not in Google Play yet.</p>
+        <p class="go"><a class="btn" href="/pi-trainer/">See Pi Trainer</a></p>
+      </div>
+    </article>
+    <article class="work" id="scroll-patrol">
+      <a class="cover" href="/scroll-patrol/" tabindex="-1" aria-hidden="true"><img src="/assets/img/books/scroll-patrol.webp" width="512" height="768" alt=""></a>
+      <div class="say">
         <h2>Scroll Patrol</h2>
         <p>Set time limits for the apps you choose. When your time is up, a block screen shows when you can go back.</p>
-        <p>No account and no ads. Which apps you use, and for how long, is stored only on your phone.</p>
-        <p class="status">Coming to Google Play</p>
-        <a href="https://scrollpatrol.jordimeije.com/">Scroll Patrol privacy policy</a>
+        <p class="facts">Android app. Coming to Google Play.</p>
+        <p class="go"><a class="btn" href="/scroll-patrol/">See Scroll Patrol</a> <a href="https://scrollpatrol.jordimeije.com/">Privacy policy</a></p>
       </div>
-      <img class="screen" src="scroll-patrol-screen.webp" width="761" height="1100" alt="Scroll Patrol home screen: 38 minutes used today and three limits, one of which has run out.">
-    </div>
-  </section>
-</main>
-
-<footer>
-  <h2>Contact</h2>
-  <p>Questions about an app? Open Feedback in that app and send me a message. Add your email address if you would like a reply.</p>
-</footer>
+    </article>
+    <article class="work" id="supermarkt-scan">
+      <a class="cover" href="/supermarkt-scan/" tabindex="-1" aria-hidden="true"><img src="/assets/img/books/supermarkt-scan.webp" width="512" height="768" alt="" loading="lazy"></a>
+      <div class="say">
+        <h2>Supermarkt Scan</h2>
+        <p>Scan a barcode and see which Dutch supermarket sells it for less. It checks your shopping list and your receipt too.</p>
+        <p class="facts">Android app. Not in Google Play yet.</p>
+        <p class="go"><a class="btn" href="/supermarkt-scan/">See Supermarkt Scan</a></p>
+      </div>
+    </article>
+    <article class="work" id="puzzel-samen">
+      <a class="cover" href="/puzzel-samen/" tabindex="-1" aria-hidden="true"><img src="/assets/img/books/puzzel-samen.webp" width="512" height="768" alt="" loading="lazy"></a>
+      <div class="say">
+        <h2>Puzzel Samen</h2>
+        <p>Solve a crossword or sudoku together, each on your own screen. Share one room code and start. It is free and needs no account.</p>
+        <p class="facts">Website, in Dutch and English. Live now.</p>
+        <p class="go"><a class="btn" href="/puzzel-samen/">See Puzzel Samen</a> <a href="https://puzzelsamen.nl/">Play on puzzelsamen.nl</a></p>
+      </div>
+    </article>
+    <article class="work" id="brein-cv">
+      <a class="cover" href="/brein-cv/" tabindex="-1" aria-hidden="true"><img src="/assets/img/books/brein-cv.webp" width="512" height="768" alt="" loading="lazy"></a>
+      <div class="say">
+        <h2>Brein-CV</h2>
+        <p>A CV in the shape of a 3D brain. Every neuron is a skill, and the thicker the connection, the more it gets used.</p>
+        <p class="facts">Website, in Dutch. Demo with sample content.</p>
+        <p class="go"><a class="btn" href="/brein-cv/">See Brein-CV</a> <a href="/brein-cv/demo/">Open the demo</a></p>
+      </div>
+    </article>
+    <section class="contact" id="contact">
+      <h2>Contact</h2>
+      <p>Questions about an app, an idea or a job? Write me a message and I will reply by email.</p>
+      <p class="go"><a class="btn" href="/contact/">Send a message</a> <a href="https://scrollpatrol.jordimeije.com/">Scroll Patrol privacy policy</a></p>
+    </section>
+  </main>
+</div>
 </body>
 </html>

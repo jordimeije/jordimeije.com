@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Brein-CV (demo)</title>
+    <meta name="robots" content="noindex" />
+    <meta name="description" content="Interactief CV als 3D-brein: elk neuron is een vaardigheid, de dikte van de verbinding laat zien hoeveel ik ermee doe." />
+    <meta name="theme-color" content="#02040b" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="scene" aria-hidden="true"></div>
+
+    <header class="brand">
+      <h1 id="naam"></h1>
+      <p id="titel"></p>
+    </header>
+
+    <nav class="toolbar" aria-label="Weergave">
+      <a href="/brein-cv/" id="terug" class="btn" style="text-decoration:none">Terug<span class="lang"> naar de site</span></a>
+      <button type="button" id="btn-geluid" class="btn">Geluid aan</button>
+      <button type="button" id="btn-overzicht" class="btn">Overzicht</button>
+      <button type="button" id="btn-lijst" class="btn">Lijst<span class="lang">weergave</span></button>
+    </nav>
+
+    <aside id="panel" class="panel" aria-hidden="true" aria-live="polite">
+      <button type="button" class="panel-close" aria-label="Paneel sluiten">×</button>
+      <div id="panel-body" class="panel-body"></div>
+    </aside>
+
+    <div id="legend" class="legend"></div>
+    <p class="hint">Sleep om te draaien · scroll om te zoomen · klik op een neuron</p>
+    <div id="tooltip" class="tooltip" role="tooltip"></div>
+
+    <div id="loader" class="loader">
+      <span class="loader-dot"></span>
+      <p>Neuronen verbinden…</p>
+    </div>
+
+    <section id="list-view" class="list-view" hidden aria-label="CV als lijst"></section>
+
+    <noscript><p class="noscript">Zet JavaScript aan om het brein-CV te bekijken.</p></noscript>
+
+    <script type="module" src="js/main.js"></script>
+  </body>
+</html>

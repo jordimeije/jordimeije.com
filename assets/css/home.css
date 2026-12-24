@@ -1,0 +1,317 @@
+@font-face{font-family:Lexend;src:url(/assets/fonts/lexend.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@view-transition{navigation:auto}
+:root{color-scheme:dark;--ink:#fff4e6;--soft:#d9c6b2;--gold:#ffc27a;--night:#050302;--gut:max(6vw,20px,env(safe-area-inset-left),env(safe-area-inset-right))}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;background:var(--night)}
+body{margin:0;color:var(--ink);font:300 17px/1.6 Lexend,system-ui,"Segoe UI",sans-serif}
+h1,h2,p{margin:0}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit;text-underline-offset:.25em;text-decoration-thickness:1px}
+button{font:inherit;color:inherit;cursor:pointer}
+[hidden]{display:none!important}
+a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:4px;border-radius:6px}
+h1{font-weight:200;line-height:1;letter-spacing:-.035em}
+h2{font-size:clamp(2.2rem,4.2vw,3.6rem);font-weight:200;line-height:1.04;letter-spacing:-.03em}
+.facts{color:var(--soft)}
+.go{display:flex;flex-wrap:wrap;gap:.6rem 1.4rem;align-items:center}
+.go a:not(.btn){display:inline-flex;align-items:center;min-height:48px}
+.btn{display:inline-flex;align-items:center;min-height:50px;padding:.6rem 1.5rem;border:0;border-radius:99px;background:var(--ink);color:#1a0f06;font-weight:500;text-decoration:none;transition:background .2s}
+.btn:hover{background:var(--gold)}
+[aria-busy=true]{cursor:progress}
+.btn[aria-busy=true]{opacity:.6}
+
+/* Zonder JavaScript zie je gewoon de 2D-pagina. */
+.choice,.stage{display:none}
+.is-choice .page,.is-3d .page{display:none}
+.is-choice,.is-3d{overflow:hidden;overscroll-behavior:none}
+
+/* ---------------------------------------------------------------- het beginscherm */
+/* Het getekende zwarte gat (canvas in .stage) is de 3D-knop. --d is hoe groot de schaduw ervan op het scherm is;
+   dat volgt uit de plek van de camera: outside().start in journey.js. Verander je die, pas dan ook --d aan. */
+.is-choice .choice,.falling .choice{position:fixed;inset:0;z-index:4;display:block;container-type:size;overflow:hidden;padding:max(7.5cqh,20px,env(safe-area-inset-top)) var(--gut) 0;text-align:center;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:pinch-zoom}
+.falling .choice{pointer-events:none}
+.again .choice{animation:appear .9s both}
+.again .ways{visibility:hidden}
+@keyframes appear{from{opacity:0}}
+.who{font-size:clamp(2.3rem,5vw,4.2rem);font-weight:200;line-height:1.05;letter-spacing:-.035em}
+.who span{display:inline-block;will-change:transform}
+.what{margin-top:.8rem;color:var(--soft)}
+.ways{--d:min(24.4cqh,15.3cqw);--tilt:-5deg}
+.way{position:absolute;padding:0;border:0;background:none}
+.way b{font-weight:200;letter-spacing:-.04em}
+.way span{color:var(--soft);line-height:1.45}
+/* 2D: klein, linksboven het gat en boven de schijf */
+.flat{left:calc(50% - 2.55*var(--d));top:calc(50% - 1.3*var(--d));display:flex;align-items:center;gap:1rem;text-align:left}
+.flat b{flex:none;display:grid;place-items:center;width:clamp(60px,.42*var(--d),88px);aspect-ratio:1;border:1px solid rgb(255 244 230/.55);border-radius:50%;font-size:1.7rem;transition:background .25s,color .25s}
+.flat span{white-space:nowrap}
+.flat:hover b{background:var(--ink);color:#000}
+.flat:focus-visible{border-radius:50px;outline-offset:8px}
+/* 3D: onzichtbaar over het echte gat heen, met het woord in de schaduw boven de schijf */
+.deep{left:calc(50% - 1.1*var(--d));top:calc(50% - 1.1*var(--d));width:calc(2.2*var(--d));height:calc(2.2*var(--d));border-radius:50%}
+.deep:focus-visible{border-radius:50%;outline-offset:2px}
+.deep b{position:absolute;z-index:1;left:0;right:0;top:calc(50% - .24*var(--d));font-size:calc(.36*var(--d));line-height:0}
+.deep span{position:absolute;left:50%;top:calc(100% + .8rem);width:min(24rem,100cqw - 40px);translate:-50% 0;text-wrap:balance}
+/* zolang het echte gat nog niet getekend is: dezelfde ring en schijf, heel zacht */
+.deep::before,.deep::after{content:"";position:absolute;left:50%;top:50%;translate:-50% -50%;border-radius:50%;transition:opacity 1.1s}
+.deep::before{width:calc(1.32*var(--d));height:calc(1.32*var(--d));box-shadow:0 0 calc(.09*var(--d)) calc(.05*var(--d)) rgb(255 178 104/.5),0 0 calc(.3*var(--d)) calc(.16*var(--d)) rgb(255 112 28/.26),inset 0 0 calc(.08*var(--d)) rgb(255 178 104/.4)}
+.deep::after{width:calc(4.4*var(--d));height:calc(.24*var(--d));margin-top:calc(.1*var(--d));background:radial-gradient(closest-side,rgb(255 214 164/.75),rgb(255 150 70/.5) 35%,rgb(255 110 25/.22) 70%,transparent);filter:blur(4px);rotate:var(--tilt);pointer-events:none}
+.live .deep::before,.live .deep::after{opacity:0}
+.deep[aria-busy]::before,.deep[aria-busy]::after,.deep[aria-busy] span{animation:wait 1s ease-in-out infinite alternate}
+@keyframes wait{to{opacity:.45}}
+.deep:disabled{cursor:default}
+.deep:disabled::before,.deep:disabled::after{opacity:.3}
+.deep:disabled b{opacity:.5}
+/* alleen te zien als de browser een VR-bril ondersteunt */
+.vr{position:absolute;left:50%;bottom:max(2.4cqh,12px,env(safe-area-inset-bottom));translate:-50% 0;min-height:40px;padding:0 1.2rem;border:1px solid rgb(255 244 230/.4);border-radius:99px;background:none;color:var(--soft);font-size:.9rem;transition:background .25s,color .25s}
+.vr:hover{background:var(--ink);color:#000}
+
+/* ---------------------------------------------------------------- 3D */
+.is-3d .stage,.is-choice .stage{position:fixed;inset:0;display:block;overflow:hidden;background:#000;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;cursor:grab}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity 1.1s}
+.live .stage canvas{opacity:1}
+.is-choice .stage>:not(canvas){display:none}
+.dragging .stage,.dragging .find{cursor:grabbing}
+
+/* .finds is zelf leeg; de padding geeft journey.js de veilige randen door */
+.finds{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+/* een boek dat je ziet, of een streepje aan de rand voor een boek naast het beeld */
+.find{position:absolute;left:0;top:0;padding:0;border:0;background:none;color:var(--ink);touch-action:none;will-change:transform}
+.find b{position:absolute;left:50%;top:100%;translate:-50% .5rem;padding:.3rem .8rem;border-radius:8px;background:rgb(5 3 2/.82);font-weight:400;white-space:nowrap;opacity:0;transition:opacity .25s;pointer-events:none}
+.find.wall{z-index:0}
+.find:not(.wall),.find.off{z-index:1}
+.find.wall:not(.off) b{top:auto;bottom:18%}
+.find.aim b,.find:focus-visible b{opacity:1}
+.find.off{display:grid;place-items:center}
+.find.off::before{content:"";width:7px;height:34px;border-radius:4px;background:var(--c);box-shadow:0 0 0 1px rgb(255 244 230/.7),0 0 18px 3px var(--c);transition:scale .2s}
+.find.off:hover::before{scale:1.35}
+.find.off.seen::before{opacity:.45;box-shadow:0 0 0 1px rgb(255 244 230/.6)}
+.find.off b{top:50%;translate:0 -50%;left:auto;right:100%}
+.find.off.on-left b{right:auto;left:100%}
+.find.off:hover b{opacity:1}
+.opened .find,.busy .find{visibility:hidden}
+
+.hint{position:absolute;left:0;right:0;bottom:calc(84px + env(safe-area-inset-bottom));text-align:center;pointer-events:none;opacity:0;transition:opacity .8s;text-shadow:0 0 12px #000,0 0 4px #000}
+.hint.show{opacity:1}
+
+.turn{position:absolute;z-index:4;left:50%;bottom:max(14px,env(safe-area-inset-bottom));translate:-50% 0;display:flex;gap:.5rem;animation:arrive .6s 1.6s both}
+.turn button{min-height:48px;padding:0 1.3rem;border:0;border-radius:99px;background:rgb(5 3 2/.72);color:var(--ink);font-weight:400;white-space:nowrap}
+.turn button:hover{background:#000}
+.turn #next,.turn .main{background:var(--ink);color:#1a0f06;font-weight:500}
+.turn #next:hover,.turn .main:hover{background:var(--gold)}
+.turn button:disabled{opacity:.4;cursor:default}
+
+/* de bladzijden in een boek: gewone tekst en beelden, opgehangen in dezelfde ruimte als het beeld erachter */
+.world{position:absolute;inset:0;z-index:2;overflow:hidden;cursor:auto;user-select:text;-webkit-user-select:text;perspective-origin:50% 50%}
+.scene{position:absolute;inset:0;transform-style:preserve-3d}
+.station{--q:0;--in:0;--o:1;position:absolute;left:50%;top:50%;width:min(1120px,100vw - 2*var(--gut));display:flex;align-items:center;justify-content:center;gap:clamp(24px,4vw,64px);transform-style:preserve-3d;outline:0}
+.station>*{opacity:var(--o);will-change:transform,opacity}
+.card,.title{flex:0 1 31rem;transform-origin:0 50%;transform:translateX(calc(var(--q)*-55%)) translateZ(calc(var(--in)*-180px)) rotateY(calc(var(--q)*-100deg))}
+.card{padding:clamp(1.4rem,2.6vw,2.4rem);border-radius:4px 14px 14px 4px;background:linear-gradient(90deg,#d8d2c4,#fbf8f1 2.2rem);color:#14161c;font-weight:400;max-height:calc(100svh - 170px);overflow:auto;box-shadow:0 30px 80px rgb(0 0 0/.45)}
+.card h2{font-size:clamp(1.7rem,2.9vw,2.6rem);font-weight:600;color:var(--field);text-wrap:balance}
+.card h3{margin:0;font-size:1.2rem;font-weight:600;color:var(--field)}
+.card p{margin-top:.9rem}
+.card h3+p{margin-top:.5rem}
+.card ul{margin:1rem 0 0;padding-left:1.2rem}
+.card li{margin-top:.5rem}
+.card li::marker{color:var(--field)}
+.card .note{font-size:.88rem;color:#4b4f5a}
+.title{position:relative;color:var(--on)}
+.title::before{content:"";position:absolute;z-index:-1;inset:-5rem -7rem;background:radial-gradient(closest-side,color-mix(in srgb,var(--field) 72%,#000) 35%,transparent);opacity:.88}
+.title h1{font-size:clamp(3rem,5.6vw,5.1rem);font-weight:600;line-height:.98}
+.title .lead{margin-top:1.4rem;font-size:clamp(1.1rem,1.7vw,1.35rem);line-height:1.45}
+.title .state{margin-top:1rem;color:var(--mark);font-weight:500}
+.title .go{margin-top:1.5rem}
+.title .btn{text-shadow:none;background:var(--mark);color:#14161c}
+.title .lead,.title .state{text-shadow:0 0 18px rgb(0 0 0/.55),0 0 5px rgb(0 0 0/.5)}
+/* de schermen staan schuin in de ruimte en vliegen de andere kant op weg */
+.screen{--tilt:-13deg;--step:56px;--back:26px;flex:0 0 auto;transform:translateX(calc(var(--q)*70% + var(--in)*30%)) translateZ(calc(var(--n)*var(--step) - var(--back) - var(--in)*260px)) rotateY(calc(var(--tilt) + var(--q)*70deg))}
+.screen img{height:min(66svh,620px);width:auto;border-radius:8%/4.4%;box-shadow:0 30px 80px rgb(0 0 0/.5)}
+.row .screen,.big .screen{--tilt:13deg}
+.hero .screen+.screen{margin-left:-9%;align-self:flex-end;translate:0 6%}
+.screen.broad{flex:1 1 38rem}
+.screen.broad img{width:100%;height:auto;border-radius:14px}
+.big .card{flex-basis:24rem}
+.cinema{flex:0 1 min(62rem,108svh)}
+.cinema video{display:block;width:100%;height:auto;margin-top:1.2rem;border-radius:10px;background:#000}
+.game{flex-basis:44rem}
+.game form{display:grid;gap:.9rem;margin-top:1.2rem}
+.game label{font-weight:500}
+.digits{font-size:clamp(1.8rem,4vw,3.2rem);font-weight:500;letter-spacing:.08em;line-height:1.3;overflow-wrap:anywhere}
+.digits i{font-style:normal;color:#d9203a}
+.game input{width:100%;max-width:22rem;min-height:56px;padding:0 1rem;border:2px solid var(--field);border-radius:14px;font:500 1.4rem Lexend,system-ui,sans-serif;letter-spacing:.1em;color:inherit;background:#fff}
+.game output{min-height:1.6em}
+.know{align-items:stretch;gap:clamp(16px,2.4vw,36px)}
+.know .card{flex:1 1 0;transform:translateY(calc(var(--q)*(var(--n) - 1)*60%)) translateZ(calc(var(--in)*(-120px - var(--n)*90px))) rotateY(calc((1 - var(--n))*11deg - var(--q)*90deg));transform-origin:50% 50%}
+.reading .stage{cursor:auto}
+.reading #to-2d,.reading #to-vr,.reading .finds,.reading .hint{visibility:hidden}
+
+/* de brief, buiten bij het zwarte gat */
+.letter{position:absolute;z-index:2;left:var(--gut);top:50%;width:min(30rem,100vw - 40px);max-height:calc(100svh - 120px);overflow:auto;padding:clamp(1.4rem,2.6vw,2.2rem);border-radius:6px 14px 14px 6px;background:linear-gradient(90deg,#d8d2c4,#fbf8f1 2.2rem);color:#14161c;font-weight:400;cursor:auto;user-select:text;-webkit-user-select:text;touch-action:pan-y;outline:0;box-shadow:0 30px 90px rgb(0 0 0/.6);transform:perspective(1000px) translateY(-50%) rotateY(9deg);animation:unfold 1.1s both}
+.letter h2{font-size:2.2rem;font-weight:600}
+.letter p{margin-top:.6rem}
+.letter form{display:grid;gap:.8rem;margin-top:1.1rem}
+.letter label{display:grid;gap:.25rem;font-weight:500}
+.letter input,.letter textarea{width:100%;min-height:46px;padding:.6rem .8rem;border:1px solid #8b857a;border-radius:8px;background:#fff;color:inherit;font:400 1rem/1.45 Lexend,system-ui,sans-serif;resize:none}
+.letter textarea{height:7.4rem}
+.letter .trap{position:absolute;left:-9999px}
+.letter .btn{justify-self:start;background:#14161c;color:#fff}
+.letter .btn:hover{background:#7a3300}
+.letter .btn:disabled{opacity:.6}
+.letter :focus-visible{outline-color:#b04a00}
+.letter output:empty{display:none}
+.letter .bad{color:#a3200d}
+.letter .note{font-size:.85rem;color:#4b4f5a}
+.letter .go{margin-top:1rem;padding-top:1rem;border-top:1px solid #cfc8b8}
+.letter .go .btn{min-height:46px}
+.plain{min-height:46px;padding:0;border:0;background:none;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.25em}
+.letter.gone{animation:swallow 1.9s cubic-bezier(.6,0,.9,.5) both;pointer-events:none}
+@keyframes unfold{from{opacity:0;transform:perspective(1000px) translateY(-50%) translateZ(-900px) rotateY(80deg)}}
+@keyframes swallow{40%{transform:perspective(1000px) translateY(-50%) translate(8vw,-2vh) rotateY(-24deg) rotateZ(14deg) scale(.7,.55);opacity:1}to{transform:perspective(1000px) translateY(-50%) translate(var(--hx,48vw),0) rotateZ(300deg) scale(.02,.002);opacity:.2}}
+@keyframes arrive{from{opacity:0;transform:translateY(14px)}}
+
+.tools{position:absolute;z-index:3;right:max(16px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));display:flex;gap:.5rem}
+.tools button{min-height:44px;padding:0 1rem;border:0;border-radius:99px;background:rgb(5 3 2/.72);color:var(--soft);font-weight:400;font-size:.85rem;white-space:nowrap;flex:none}
+.tools button:hover{color:var(--ink)}
+.falling .vr,.falling #leave,.falling #to-vr,.falling #to-2d,.falling #pause{display:none}
+.inside .tools{visibility:hidden}
+
+/* achter de kast: het echte Brein-CV. Het draait onzichtbaar mee tot je erdoorheen vliegt. */
+.brain{position:fixed;z-index:-1;inset:0;width:100%;height:100%;border:0;opacity:0;pointer-events:none;transition:opacity .7s,z-index 0s .7s}
+.inside .brain{z-index:6;opacity:1;pointer-events:auto;transition:opacity .7s}
+
+/* ---------------------------------------------------------------- 2D */
+.page{width:min(100% - 2*var(--gut),1180px);margin-inline:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:clamp(40px,7vw,110px)}
+.page header{position:sticky;top:0;height:100vh;height:100svh;padding-block:clamp(36px,9vh,96px);display:flex;flex-direction:column;align-items:flex-start}
+.page h1{font-size:clamp(2.6rem,5vw,4.4rem)}
+.page header p{margin-top:1.2rem;color:var(--soft)}
+.page nav{display:grid;margin-block:auto;padding-block:1.5rem}
+.page nav a{display:flex;align-items:center;min-height:40px;text-decoration:none}
+.page nav a:hover{color:var(--gold);text-decoration:underline}
+.page main{padding-block:clamp(36px,9vh,96px)}
+.work{display:grid;grid-template-columns:minmax(0,15rem) minmax(0,1fr);gap:clamp(20px,3.4vw,48px);align-items:center;scroll-margin-top:9vh}
+.work+.work{margin-top:clamp(56px,10vh,110px)}
+.work .say p,.contact p{margin-top:1rem;max-width:30rem}
+.cover img{border-radius:3px 8px 8px 3px}
+.cover:hover img{outline:2px solid var(--gold);outline-offset:4px}
+.contact{margin-top:clamp(72px,14vh,150px);min-height:40vh;scroll-margin-top:9vh}
+
+@media(max-width:860px){
+  .page{display:block}
+  .page header{position:static;height:auto;padding-bottom:8px}
+  .page nav{display:none}
+  .page header .btn{margin-top:1.6rem}
+  .page main{padding-top:48px}
+}
+@media(max-aspect-ratio:5/4) and (min-width:761px){.flat{left:max(20px,50% - 2.9*var(--d));top:calc(50% - 1.75*var(--d))}}
+/* Telefoon rechtop. Dezelfde maten staan in journey.js en world.js (NARROW en LOW): pas ze samen aan.
+   De padding van .world is geen witruimte maar zegt welke rand vrij moet blijven voor de knoppen; measure() in world.js leest hem
+   en zet --room: zo hoog mag een bladzijde zijn. */
+@media(max-width:760px) and (min-height:561px),(max-width:760px) and (orientation:portrait){
+  .ways{--d:15.3cqh;--tilt:-11deg}
+  .is-choice .choice,.falling .choice{padding-top:max(5.5cqh,env(safe-area-inset-top))}
+  .what,.deep span{font-size:min(1em,4.9cqw)}
+  .flat{left:20px;top:calc(50% - 1.86*var(--d))}
+  .hint{bottom:calc(122px + env(safe-area-inset-bottom));padding-inline:20px;text-wrap:balance}
+  .letter{left:20px;top:auto;bottom:calc(72px + env(safe-area-inset-bottom));max-height:calc(100% - 88px - env(safe-area-inset-top) - env(safe-area-inset-bottom));transform:perspective(1000px)}
+  .letter textarea{height:5.2rem}
+  .world{padding:calc(14px + env(safe-area-inset-top)) 0 calc(126px + env(safe-area-inset-bottom))}
+  .station{flex-direction:column;gap:16px;width:100vw;padding-inline:20px}
+  .card,.title{flex:0 1 auto;width:100%;max-height:calc(var(--room)*.62)}
+  .title{max-height:none}
+  .title h1{font-size:clamp(2.4rem,min(13vw,calc(var(--room)*.1)),3.6rem)}
+  .title .lead,.title .state{margin-top:.8rem}
+  .title .go{margin-top:1rem}
+  .card{padding:1.2rem 1.2rem 1.3rem 1.5rem}
+  .card h2{font-size:1.5rem}
+  .screen img{height:calc(var(--room)*.35);box-shadow:none}
+  .screen{--step:24px;order:-1}
+  .station.big .card,.station .cinema,.station .game{flex:0 1 auto}
+  .hero{display:grid;grid-template-columns:1fr 1fr;justify-items:center}
+  .hero .title{grid-column:1/-1}
+  .hero .screen img{height:calc(var(--room)*.44)}
+  .hero .screen{order:0}
+  .hero .screen+.screen{margin-left:-30%;translate:0 2%}
+  .screen.broad{flex:none;width:100%}
+  .screen.broad img{height:auto}
+  .cinema,.game{max-height:var(--room)}
+  .know .card{transform:translateX(calc(var(--q)*(var(--n) - 1)*90%)) translateZ(calc(var(--in)*(-120px - var(--n)*90px)));flex:none;padding-block:.9rem;max-height:none;font-size:.94rem;line-height:1.45}
+  .know{gap:12px}
+  .turn{bottom:calc(66px + env(safe-area-inset-bottom))}
+  .tools{left:12px;right:12px;justify-content:center;flex-wrap:wrap;gap:.4rem}
+}
+/* Telefoon op zijn kant: alles laag en naast elkaar, de knoppen op één rij. */
+@media(max-height:560px) and (max-width:1000px) and (orientation:landscape){
+  .hint{bottom:calc(70px + env(safe-area-inset-bottom));padding-inline:var(--gut)}
+  .letter{top:auto;bottom:calc(64px + env(safe-area-inset-bottom));max-height:calc(100% - 74px - env(safe-area-inset-bottom));padding:1rem 1.4rem;transform:perspective(1000px) rotateY(5deg)}
+  .letter h2{font-size:1.5rem}
+  .letter textarea{height:5.2rem}
+  .world{padding:12px 0 calc(68px + env(safe-area-inset-bottom))}
+  .station{gap:clamp(16px,3vw,32px)}
+  .card{padding:.9rem 1.2rem 1rem 1.5rem;max-height:var(--room);font-size:.94rem;line-height:1.45}
+  .card h2{font-size:1.35rem}
+  .card h3{font-size:1.05rem}
+  .card p,.card ul{margin-top:.55rem}
+  .card li{margin-top:.3rem}
+  .title h1{font-size:2.5rem}
+  .title .lead{margin-top:.7rem;font-size:1rem}
+  .title .state{margin-top:.5rem}
+  .title .go{margin-top:.8rem}
+  .screen img{height:calc(var(--room)*.94);box-shadow:none}
+  .screen{--step:14px;--back:18px}
+  .hero .screen img{height:calc(var(--room)*.82)}
+  .hero .screen+.screen{--back:4px;margin-left:-3%;translate:0 3%}
+  .screen.broad{flex:1 1 20rem}
+  .big .card{flex-basis:16rem}
+  .know .card{padding-inline:1.1rem .9rem}
+  .cinema,.game{flex:0 1 46rem}
+  .cinema{display:grid;grid-template-columns:minmax(8rem,1fr) minmax(0,2.4fr);grid-template-rows:1fr 1fr;gap:.4rem 1.2rem}
+  .cinema h2{align-self:end}
+  .cinema:not(:has(.note)) h2{grid-row:1/3;align-self:center}
+  .cinema .note{grid-column:1;margin:0}
+  .cinema video{grid-column:2;grid-row:1/3;align-self:center;width:auto;max-width:100%;max-height:calc(var(--room) - 2rem);margin:0}
+  .game form{grid-template-columns:1fr 1.2fr;gap:.4rem 1.4rem;margin-top:.3rem}
+  .typing .game h2{display:none}
+  .game .digits{grid-column:1/3;font-size:1.5rem;margin:0}
+  .game input{grid-column:2;grid-row:2/4;align-self:start;min-height:48px;font-size:1.2rem}
+  .game output{grid-column:1}
+  .turn{left:max(14px,env(safe-area-inset-left));translate:0 0;bottom:max(10px,env(safe-area-inset-bottom))}
+  .tools{bottom:max(12px,env(safe-area-inset-bottom));gap:.4rem}
+}
+@media(max-width:760px),(max-height:560px) and (max-width:1000px) and (orientation:landscape){
+  .stage,.world{overflow:clip!important}                /* anders schuift de browser het beeld weg als er een toetsenbord opent */
+  .card,.letter{overscroll-behavior:contain}
+  .letter input,.letter textarea{scroll-margin:14px}
+  .card{touch-action:pan-y}
+  .card.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 3.2rem),#0000);mask-image:linear-gradient(#000 calc(100% - 3.2rem),#0000)}
+  .title .btn{min-height:50px}
+  .find.wall:not(.off) b{bottom:36%}
+  .turn button{padding:0 1rem;font-size:.92rem}
+  .tools button{padding:0 .8rem;font-size:.8rem}
+  .reading #to-2d,.reading #to-vr{display:none}
+  .typing .turn,.typing .tools{visibility:hidden}
+  .typing .letter{bottom:calc(var(--keys) + 8px);max-height:calc(var(--seen) - 16px)}
+}
+/* tablet: de schermen op de eerste bladzijde kleiner, en de knoppen links en rechts */
+@media(min-width:761px) and (max-width:1200px) and (min-height:561px) and (pointer:coarse){
+  .hero .screen{--step:26px}
+  .hero .screen img{height:min(66svh,44vw)}
+  .turn{left:var(--gut);translate:0 0}
+}
+/* na een tik blijft :hover op een aanraakscherm hangen */
+@media(hover:none){
+  .turn #next:hover,.turn .main:hover{background:var(--ink)}
+  .turn button:active,.tools button:active{scale:.95}
+}
+@media(pointer:coarse){.page nav a,.vr{min-height:44px}}
+@media(max-width:560px){
+  .work{grid-template-columns:1fr;gap:22px}
+  .cover{width:min(62vw,15rem)}
+}
+@media(max-height:560px){
+  .vr{left:auto;right:20px;translate:0}
+  .is-choice .choice,.falling .choice{padding-top:3cqh}
+  .who{font-size:1.9rem}
+  .what{margin-top:.2rem}
+  .flat{left:max(20px,50% - 3*var(--d) - 140px)}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,::before,::after{transition:none!important;animation:none!important}}

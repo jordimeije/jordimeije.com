@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Contact – Jordi van Netten</title>
+<meta name="description" content="Send Jordi van Netten a message about Pi Trainer, Scroll Patrol, Supermarkt Scan, Puzzel Samen or something new.">
+<link rel="canonical" href="https://www.jordimeije.com/contact/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.jordimeije.com/contact/">
+<meta property="og:title" content="Contact – Jordi van Netten">
+<meta property="og:description" content="Send me a message.">
+<meta property="og:image" content="https://www.jordimeije.com/assets/img/share.jpg">
+<meta name="theme-color" content="#050302">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/lexend.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/project.css">
+<script type="module">import { contactForm } from '/assets/js/contact.js'; contactForm(document.getElementById('letter'));</script>
+</head>
+<body style="--field:#050302;--on:#fff4e6;--mark:#ffc27a;--onmark:#1a0f06" class="field">
+<header><div class="in top">
+  <a href="/#contact">← Back to all projects</a>
+</div></header>
+<main>
+<section class="write"><div class="in">
+  <div class="say">
+    <h1>Contact</h1>
+    <p>Questions about an app, an idea or a job? Write me a message and I will reply by email.</p>
+  </div>
+  <form id="letter" action="https://formsubmit.co/info@jordimeije.com" method="post">
+    <label>Your name<input name="name" autocomplete="name" maxlength="80" required></label>
+    <label>Your email address<input name="email" type="email" autocomplete="email" maxlength="120" required></label>
+    <label>Your message<textarea name="message" rows="6" maxlength="4000" required></textarea></label>
+    <input class="trap" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <button class="btn" type="submit">Send message</button>
+    <output aria-live="polite"></output>
+    <p class="note">FormSubmit delivers this form to my inbox. I only use your email address to reply.</p>
+  </form>
+</div></section>
+</main>
+</body>
+</html>

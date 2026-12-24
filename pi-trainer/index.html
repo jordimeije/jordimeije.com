@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pi Trainer – Jordi van Netten</title>
+<meta name="description" content="Android app to learn the decimals of pi by heart. Start anywhere, choose your own block size and race your record.">
+<link rel="canonical" href="https://www.jordimeije.com/pi-trainer/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.jordimeije.com/pi-trainer/">
+<meta property="og:title" content="Pi Trainer">
+<meta property="og:description" content="Android app to learn the decimals of pi by heart. Start anywhere, choose your own block size and race your record.">
+<meta property="og:image" content="https://www.jordimeije.com/assets/img/share.jpg">
+<meta name="theme-color" content="#1c43c4">
+<link rel="icon" href="/assets/img/pi-trainer/icon.png">
+<link rel="preload" href="/assets/fonts/lexend.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/project.css">
+<script type="module">import { playPi } from '/assets/js/pi.js'; playPi(document);</script>
+</head>
+<body style="--field:#1c43c4;--on:#fff;--mark:#ffc93c;--tint:#eef2fd;--nfield:#0a4fb3;--non:#fff">
+<header class="field"><div class="in top">
+  <a href="/#pi-trainer">← Back to all projects</a>
+  <nav aria-label="Other projects"><a href="/scroll-patrol/">Scroll Patrol</a><a href="/supermarkt-scan/">Supermarkt Scan</a><a href="/puzzel-samen/">Puzzel Samen</a><a href="/brein-cv/">Brein-CV</a></nav>
+</div></header>
+<main>
+<section class="hero field"><div class="in">
+  <div class="say">
+    <h1>Pi Trainer</h1>
+    <p class="lead">Learn the decimals of pi by heart. Start anywhere, choose your own block size, and race your record when you feel ready.</p>
+    <p class="state">Android app. Not in Google Play yet.</p>
+  </div>
+  <div class="phones"><img src="/assets/img/pi-trainer/today.webp" width="640" height="1231" alt="Home screen: 130 decimals learnt by heart, level 4, 7 days in a row."><img src="/assets/img/pi-trainer/practice.webp" width="640" height="1231" alt="Practising decimals 111 to 135 in blocks of five, with one mistake marked in red."></div>
+</div></section>
+<section class="try tint"><div class="in">
+  <h2>How far do you get?</h2>
+  <form id="try" autocomplete="off">
+    <p class="digits" id="digits" aria-live="off">3.</p>
+    <label for="pi">Type the decimals of pi. One mistake and you start again.</label>
+    <input id="pi" inputmode="numeric" pattern="[0-9]*" aria-describedby="score">
+    <output id="score" for="pi"></output>
+  </form>
+</div></section>
+<section class="row"><div class="in">
+  <figure class="shot"><img src="/assets/img/pi-trainer/race.webp" width="640" height="1231" alt="A race in progress: 17 decimals in 4.2 seconds." loading="lazy"></figure>
+  <div class="txt"><h2>Race against your record</h2><p>There are two challenges. In the first you type as many decimals as you can until your first mistake. In the sprint you type a fixed number as fast as you can.</p><p>Your best run races along, so you can see whether you are ahead.</p></div>
+</div></section>
+<section class="row flip tint"><div class="in">
+  <figure class="shot"><img src="/assets/img/pi-trainer/progress.webp" width="640" height="1231" alt="Progress screen: a map of the first 200 decimals with the difficult digits marked." loading="lazy"></figure>
+  <div class="txt"><h2>See which digits still trip you up</h2><p>A map of every decimal shows what you know, what is fading and where you keep making mistakes. Tap a row to practise from there.</p><ul><li>Review comes back at the right moment, just before you would forget</li><li>Set a goal, such as 314 decimals by Pi Day</li><li>Find your birthday in the first million decimals, without internet</li></ul></div>
+</div></section>
+<section class="row"><div class="in">
+  <figure class="shot"><img src="/assets/img/pi-trainer/world.webp" width="640" height="1231" alt="World leaderboard for the most digits." loading="lazy"></figure>
+  <div class="txt"><h2>Compare your score with friends and the world</h2><p>Joining the leaderboard is optional. The server checks the clock and looks at suspicious scores before they count.</p><p class="note">The players and scores in this picture are made up.</p></div>
+</div></section>
+<section class="film field"><div class="in">
+  <h2>See it in 28 seconds</h2>
+  <video controls playsinline preload="none" poster="/assets/video/pi-trainer.webp" src="/assets/video/pi-trainer.mp4" width="1280" height="720" aria-label="Promo video of Pi Trainer"></video>
+  <p class="note">The players and scores in the video are made up.</p>
+</div></section>
+<section class="know"><div class="in">
+  <div><h3>How it is made</h3><p>Built in Kotlin and Jetpack Compose. The online part runs on Cloudflare, with the database in the EU.</p></div>
+  <div><h3>Languages</h3><p>English, Dutch, German, French, Spanish and Portuguese.</p></div>
+  <div><h3>Your data</h3><p>Your progress, scores and goals stay on your phone. Only if you join the leaderboard does the server store your nickname, scores and friends.</p></div>
+</div></section>
+</main>
+<a class="next" href="/scroll-patrol/"><span class="in"><span>Next project<b>Scroll Patrol</b></span><img src="/assets/img/scroll-patrol/icon.png" width="192" height="192" alt=""></span></a>
+<footer><div class="in"><span>Jordi van Netten</span><a href="/contact/">Contact</a></div></footer>
+</body>
+</html>
