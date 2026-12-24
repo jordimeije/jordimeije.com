@@ -249,6 +249,7 @@ const vec3 OFFSET = vec3(4.0, 0.0, 0.0);   // zo loopt de gang langs x = 0
 const float H = 2.2;
 const float ROW = 0.88;
 const vec3 BOOK = vec3(0.28, 0.40, 0.07);
+const float SLOT = 0.076;                  // halve breedte van de lege plek achter een projectboek
 const vec3 LAMP = vec3(1.0, 0.60, 0.27);
 
 float hash(vec3 p) {
@@ -260,6 +261,7 @@ float hash(vec3 p) {
 float gKey;        // welk kastvlak we bekijken
 vec3 gSlot;        // de plek van een projectboek in dit vlak: plek, rij, licht (-1 = geen)
 bool gOpen = false;   // je kijkt tussen de boeken door naar het brein
+float gDeep = 0.0; // hoe ver de straal nog doorliep, de kast in
 vec2 gGap;         // is dit de kast met het brein? plek en doorgang (y = -1: nee)
 vec4 gSpine;       // waar op de rug van het boek: dwars (0-1), breedte, hoogte, en de hoogte van het hele boek
 vec2 gMajor, gMinor;   // hoe groot een beeldpunt hier op het vlak is: in de lengte en dwars daarop
@@ -278,13 +280,14 @@ vec4 stuff(vec2 p, float layer, float k, vec2 shift) {
   return vec4(m.xy * 2.0 - 1.0, m.zw);
 }
 
-// Hoe diep ligt het oppervlak hier achter de voorkant van de kast? y = soort: 0 hout, 1 boek, 2 licht.
+// Hoe diep ligt het oppervlak hier achter de voorkant van de kast? y = soort: 0 hout, 1 boek, 2 open tot de kamer erachter, 4 de doorgang.
 vec3 shelf(vec2 p) {
   if (abs(p.x) > H - 0.07 || abs(abs(p.x) - 0.73) < 0.028) return vec3(0.0, 0.0, 0.0);
   float rb = (p.y + H) / ROW;
   float row = floor(rb), fy = fract(rb) * ROW;
   if (fy < 0.045 || p.y > H - 0.045) return vec3(0.008, 0.0, 0.0);
-  if (gSlot.z >= 0.0 && row == gSlot.y && abs(p.x - gSlot.x) < 0.078) return vec3(0.34, 3.0, 0.0);
+  bool beside = gSlot.z >= 0.0 && row == gSlot.y;
+  if (beside && abs(p.x - gSlot.x) < SLOT) return vec3(0.34, 2.0, 0.0);
   if (gGap.y > 0.0 && row == 2.0 && abs(p.x - gGap.x) < 0.70) {
     // pas als je erdoorheen vliegt, schuiven de boeken in het midden opzij
     float u = p.x - gGap.x;
@@ -296,6 +299,12 @@ vec3 shelf(vec2 p) {
   float pair = floor(id * 0.5);
   float w = 0.112, x0 = id * 0.112;
   if (hash(vec3(pair, row + 71.0, gKey)) > 0.62) { w = 0.224; id = pair + 500.0; x0 = pair * 0.224; }
+  if (beside) {                            // een buurboek houdt op waar het projectboek begint; blijft er te weinig over, dan staat er niets
+    float l = gSlot.x - SLOT, r = gSlot.x + SLOT, x1 = x0 + w;
+    if (p.x < l) x1 = min(x1, l); else x0 = max(x0, r);
+    w = x1 - x0;
+    if (w < 0.05) return vec3(0.34, 2.0, 0.0);
+  }
   float h1 = hash(vec3(id, row, gKey));
   float h2 = hash(vec3(id, row + 31.0, gKey));
   if (h1 > 0.90) return vec3(0.34, 2.0, 0.0);
@@ -566,12 +575,12 @@ vec3 bookcase(vec3 q, vec3 cell, vec3 v, float t) {
     }
     last = d;
   }
+  gDeep = d / into;
   if (gGap.y >= 0.0 && (s.y > 3.5 || (s.y > 1.5 && s.y < 2.5))) { gOpen = true; return vec3(0.0); }   // deze kast heeft geen achterwand
   vec3 near = LAMP * 0.95 / (1.0 + 0.55 * t * t);
   float grain = textureLod(uNoise, p * vec2(0.9, 0.25), 0.0).r;
   vec3 col;
-  if (s.y > 2.5) col = mix(vec3(0.02), vec3(1.0, 0.80, 0.52) * 4.5, gSlot.z);
-  else if (s.y > 1.5) {                    // de kamer erachter: warm bovenin, donker onderin, met wat schaduwen
+  if (s.y > 1.5) {                    // de kamer erachter: warm bovenin, donker onderin, met wat schaduwen
     float fy = fract((p.y + H) / ROW);
     float room = textureLod(uNoise, p * vec2(0.35, 0.22) + cell.yz * 0.13, 1.0).g;
     col = LAMP * glow * (0.25 + 1.5 * fy * fy) * (0.35 + 1.3 * room) * (0.6 + 1.0 * smoothstep(0.1, 0.34, d));
@@ -697,7 +706,8 @@ void main() {
   col *= exp(-t * 0.075);
   col += vec3(0.020, 0.010, 0.005) * (1.0 - exp(-t * 0.06));
 
-  if (hit >= 0 && tb < t + 0.001) {
+  bool seen = hit >= 0 && tb < t + gDeep + 0.001;    // ook het deel dat nog in de kast steekt
+  if (seen) {
     vec2 uv; float layer = float(hit);
     vec3 art;
     float lod = log2(max(0.75 * 1024.0 * px * tb / (BOOK.x * 2.0), 1.0));
@@ -750,7 +760,7 @@ void main() {
     vec2 rim = abs(hp.xy) / BOOK.xy;
     if (hn.z > 0.5) { col *= 1.0 - 0.35 * smoothstep(0.045, 0.0, abs(hp.x + BOOK.x * 0.86)) ; col += LAMP * 0.10 * smoothstep(0.985, 1.0, max(rim.x, rim.y)); }
   }
-  if (uLeaf.y > 0.0 && hit == int(uLeaf.x) && tb < t + 0.001) {
+  if (seen && uLeaf.y > 0.0 && hit == int(uLeaf.x)) {
     float lit = smoothstep(0.0, 1.2, uLeaf.y);
     vec3 world = texture(uPortal, gl_FragCoord.xy / uRes).rgb;
     if (!leaf && hn.z > 0.5) {               // de bladzijde is een raam naar binnen
