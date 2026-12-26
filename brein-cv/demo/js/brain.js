@@ -424,6 +424,9 @@ export async function createBrain(container, { profiel, categorieen, verbindinge
     el.textContent = node.naam;
     el.style.setProperty('--c', node.kleur);
     el.addEventListener('click', () => handlers.onSelect?.(node));
+    // De naam hoort bij het neuron. Anders verdwijnt hij zodra je hem aanwijst, komt hij terug, en blijft dat knipperen.
+    el.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') setHover(node, e.clientX, e.clientY); });
+    el.addEventListener('pointerleave', (e) => { setHover(e.relatedTarget === canvas ? pick(e) : null, e.clientX, e.clientY); });
     const label = new CSS2DObject(el);
     label.position.set(0, node.radius * 1.7 + (node.type === 'skill' ? 0.6 : 1.4), 0);
     g.add(label);
@@ -656,7 +659,7 @@ export async function createBrain(container, { profiel, categorieen, verbindinge
     if (e.pointerType === 'touch' || down) return;
     setHover(pick(e), e.clientX, e.clientY);
   });
-  canvas.addEventListener('pointerleave', () => setHover(null));
+  canvas.addEventListener('pointerleave', (e) => { if (!e.relatedTarget?.closest?.('.label')) setHover(null); });
   canvas.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY }; });
   canvas.addEventListener('pointerup', (e) => {
     if (!down) return;

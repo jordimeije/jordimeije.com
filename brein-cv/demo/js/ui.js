@@ -195,7 +195,7 @@ export function createUI({ profiel, categorieen, verbindingen = [], onSelect, on
         const soort = node.type === 'hub' ? 'Centrum' : node.type === 'cat' ? 'Onderwerp' : node.cat.naam;
         tooltip.innerHTML = `<strong>${esc(node.naam)}</strong><span>${esc(soort)}${node.type === 'hub' ? '' : ` · ${node.intensiteit}/10`}</span>`;
         tooltip.style.setProperty('--c', node.kleur);
-        tooltip.style.transform = `translate(${Math.min(x + 16, innerWidth - 220)}px, ${y + 16}px)`;
+        tooltip.style.transform = `translate(${Math.min(x + 16, innerWidth - 220)}px, ${Math.min(y + 16, innerHeight - 76)}px)`;
         tooltip.classList.add('show');
       },
       hide() {

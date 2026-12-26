@@ -157,14 +157,14 @@ export function createSound(ctx) {
     o.connect(g).connect(to);
     o.start(at); o.stop(at + dur + 0.05);
   }
-  function bell(midi, at, vol) {
+  function bell(midi, at, vol, to = fx) {
     [[1, 1, 3.2], [2.0, 0.5, 2.2], [2.99, 0.28, 1.4], [5.4, 0.12, 0.7]].forEach(([r, v, d]) => {
       const o = ctx.createOscillator(), g = ctx.createGain();
       o.frequency.value = hz(midi) * r;
       g.gain.setValueAtTime(0, at);
       g.gain.linearRampToValueAtTime(vol * v, at + 0.006);
       g.gain.exponentialRampToValueAtTime(0.0001, at + d);
-      o.connect(g).connect(fx);
+      o.connect(g).connect(to);
       o.start(at); o.stop(at + d + 0.05);
     });
   }
@@ -230,7 +230,7 @@ export function createSound(ctx) {
     falling = { gain: bus.gain, after };
     thump(after, t2, 95, 27, 2.6, 0.95);
     burst(after, t2, 1.8, 'lowpass', 900, 60, 0.5);
-    [59, 66, 71, 78, 83].forEach((m, i) => bell(m, t2 + 0.10 + i * 0.09, 0.05));
+    [59, 66, 71, 78, 83].forEach((m, i) => bell(m, t2 + 0.10 + i * 0.09, 0.05, after));
     burst(after, t2, dive * 0.9, 'bandpass', 2600, 190, 0.55, 0.9, 0.08);
     for (let t = t2 + 0.05, gap = 0.05; t < t2 + dive * 0.86; t += gap, gap *= 1.19) burst(after, t, 0.10 + gap * 0.3, 'bandpass', 700, 260, 0.30, 1.4, 0.01);
   }
@@ -316,7 +316,7 @@ export function createSound(ctx) {
 // De geluidsknop: het geluid start pas na een klik, want eerder staan browsers het niet toe.
 export function soundSwitch(button) {
   const Ctx = window.AudioContext || window.webkitAudioContext;
-  let ctx = null, sound = null, on = false, ducked = false;
+  let ctx = null, sound = null, on = false, ducked = false, mood = 'space';
   const show = () => { button.textContent = on ? 'Sound off' : 'Sound on'; };
   // remember = false: tijdelijk stil, zonder de voorkeur te vergeten
   function set(want, remember = true) {
@@ -327,7 +327,7 @@ export function soundSwitch(button) {
       sound = createSound(ctx);
       setInterval(() => { if (on && ctx.state === 'running') sound.schedule(ctx.currentTime + 0.6); }, 120);
     }
-    if (on) ctx.resume();
+    if (on) { ctx.resume(); sound.setMood(mood); } else sound?.stopFall();      // anders klinkt de rest van de val pas als het geluid weer aangaat
     sound?.fade(on && !ducked);
     if (!on && ctx) setTimeout(() => { if (!on) ctx.suspend(); }, 700);
     if (remember) try { localStorage.setItem('sound', on ? '1' : '0'); } catch { /* privémodus */ }
@@ -353,6 +353,10 @@ export function soundSwitch(button) {
       if (liked) addEventListener('pointerdown', (e) => { if (!on && !button.contains(e.target)) set(true); }, { once: true });
     },
     // zo kan de rest van de site altijd geluid vragen, ook als het uit staat
-    play(name, ...args) { if (on && sound) sound[name](...args); },
+    // De sfeer onthouden we ook als het geluid uit staat; gaat het later aan, dan past de muziek bij waar je bent.
+    play(name, ...args) {
+      if (name === 'setMood') mood = args[0]; else if (name === 'fall') mood = 'hush';
+      if (on && sound) sound[name](...args);
+    },
   };
 }

@@ -190,9 +190,10 @@ export async function createJourney({ sound, toPage, no3d, headset }) {
     name.textContent = document.querySelector(`#${f.id} h2`).textContent;
     b.type = 'button'; b.className = i === GAP ? 'find wall' : 'find'; b.style.setProperty('--c', f.color);
     b.append(name);
-    b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') hovered = i; if (i !== GAP) fetchPage(f.id).catch(() => {}); });
-    b.addEventListener('pointerleave', () => { if (hovered === i) hovered = -1; });
-    b.addEventListener('focus', () => { if (b.matches(':focus-visible') && phase === 'look' && chosen < 0) face(i); });
+    b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { hovered = i; dirty = true; } if (i !== GAP) fetchPage(f.id).catch(() => {}); });
+    b.addEventListener('pointerleave', () => { if (hovered === i) { hovered = -1; dirty = true; } });
+    b.addEventListener('focus', () => { if (b.matches(':focus-visible') && phase === 'look' && chosen < 0) { touched = true; face(i); } });
+    b.addEventListener('blur', () => { dirty = true; });
     b.addEventListener('click', (e) => {
       if (chosen >= 0) return;
       // een streepje aan de rand draait je alleen die kant op; het boek pak je daarna zelf
@@ -239,7 +240,7 @@ export async function createJourney({ sound, toPage, no3d, headset }) {
     phase = 'book'; t = 0;
     const id = books[chosen].id;
     loaded = null;
-    world.open(id).then(() => { loaded = true; world.shade(0); }).catch((e) => { console.warn(e); loaded = false; });
+    world.open(id).then((mine) => { if (mine) { loaded = true; world.shade(0); } }).catch((e) => { console.warn(e); loaded = false; });
     sound.play('openBook'); sound.play('inhale', SUCK, OPEN * 0.8);
     if (calm.matches) t = OPEN + SUCK;
   }
@@ -422,7 +423,7 @@ export async function createJourney({ sound, toPage, no3d, headset }) {
   // Buiten zweeft een brief voor je. Verstuur je hem, dan verdwijnt hij in het zwarte gat.
   async function contact() {
     if (!panel.hidden) return;
-    const again = () => { const p = document.createElement('p'); p.className = 'go'; p.append(button('Back to the bookcases', 'btn', () => { root.classList.remove('live'); setTimeout(() => land(), calm.matches ? 0 : 600); }), button('Fall in again', 'plain', fall)); return p; };
+    const again = () => { const p = document.createElement('p'); p.className = 'go'; p.append(button('Back to the bookcases', 'btn', () => { root.classList.remove('live'); setTimeout(() => { if (phase === 'out') land(); }, calm.matches ? 0 : 600); }), button('Fall in again', 'plain', fall)); return p; };
     panel.hidden = false;
     panel.className = 'letter';
     try {
@@ -485,14 +486,17 @@ export async function createJourney({ sound, toPage, no3d, headset }) {
     if (!touched && moved > 40) { touched = true; hint.classList.remove('show'); }
     const k = (2 * lookTan() / innerHeight) * 1.25;            // het beeld blijft ongeveer onder je vinger
     look.yaw += dx * k; look.pitch += dy * k;
-    look.vy = lerp(look.vy, dx * k / dt, 0.4); look.vp = lerp(look.vp, dy * k / dt, 0.4);
+    look.vy = clamp(lerp(look.vy, dx * k / dt, 0.4), -4, 4); look.vp = clamp(lerp(look.vp, dy * k / dt, 0.4), -4, 4);
     dirty = true;
   });
-  const drop = () => { drag = null; root.classList.remove('dragging'); };
+  const drop = (e) => {
+    if (drag && e.timeStamp - drag.at > 90) look.vy = look.vp = 0;      // je hield al stil voor je losliet: dan niet doorglijden
+    drag = null; root.classList.remove('dragging');
+  };
   addEventListener('pointerup', drop);
   addEventListener('pointercancel', drop);
   stage.addEventListener('click', (e) => {
-    if (moved > 7) { e.stopPropagation(); e.preventDefault(); moved = 0; return; }        // slepen is geen klik
+    if (moved > 7 && e.detail) { e.stopPropagation(); e.preventDefault(); moved = 0; return; }        // slepen is geen klik
   }, true);
   stage.addEventListener('wheel', (e) => {
     if (e.ctrlKey) return;
@@ -521,7 +525,7 @@ export async function createJourney({ sound, toPage, no3d, headset }) {
     else if (KEYS[e.key] && free() && chosen < 0) { held.add(e.key); touched = true; hint.classList.remove('show'); look.to = null; e.preventDefault(); }
   });
   addEventListener('keyup', (e) => held.delete(e.key));
-  addEventListener('blur', () => { held.clear(); drop(); });
+  addEventListener('blur', (e) => { held.clear(); drop(e); });
 
   // ---------------------------------------------------------------- rondkijken door de telefoon te bewegen
   // We tellen alleen de verandering op bij waar je al kijkt; daarom werkt vegen er gewoon doorheen.
@@ -770,17 +774,22 @@ export async function createJourney({ sound, toPage, no3d, headset }) {
     let best = -1, close = 9;
     inSight = Math.abs(wrap(Math.atan2(gap.side, 0) - yaw)) < Math.atan(v.tan * w / h) + 1.0;
     finds.forEach((f, i) => {
-      const at = i === GAP ? faceOf(f) : v.books[i].pos, s = space.locate(v, at), a = angles(v.pos, at), turn_ = wrap(a.yaw - yaw), tag = tags[i];
+      // Alles wat bepaalt of een boek is aangewezen, gaat uit van zijn plek in de kast. Zou het uitgeschoven boek zelf tellen,
+      // dan schuift het onder je muis vandaan, valt terug, en begint het opnieuw.
+      const rest = i === GAP ? faceOf(f) : bookAt(i, 0, clock).pos, s = space.locate(v, rest), a = angles(v.pos, rest), turn_ = wrap(a.yaw - yaw), tag = tags[i];
       const seenNow = !s.hidden && Math.abs(turn_) < 1.3 && s.x > 0.03 && s.x < 0.97 && s.y > 0.02 && s.y < 0.98;
       tag.classList.toggle('off', !seenNow);
       tag.classList.toggle('seen', seen.has(i));
       tag.classList.toggle('open', chosen === i);
       let x, y, bw, bh;
       if (seenNow) {
-        const size = s.unit * h, half = i === GAP ? 1.25 : chosen === i ? 0.3 : 0.17;
-        bw = Math.max(48, size * half * 2); bh = Math.max(48, size * (i === GAP ? 2.6 : 0.86));
-        x = s.x * w; y = s.y * h;
-        const off = Math.hypot(turn_, a.pitch - pitch);
+        const spot = (p) => { const size = p.unit * h; return { x: p.x * w, y: p.y * h, w: Math.max(48, size * (i === GAP ? 2.5 : chosen === i ? 0.6 : 0.34)), h: Math.max(48, size * (i === GAP ? 2.6 : 0.86)) }; };
+        const out = i === GAP ? s : space.locate(v, v.books[i].pos), slot = spot(s), book = out.hidden ? slot : spot(out);
+        ({ x, y, w: bw, h: bh } = book);
+        // de knop volgt het boek, maar de lege plek in de kast blijft er ook bij horen (.find::after)
+        const over = (d, a, b) => Math.min(0, d * (slot[a] - book[a]) - (slot[b] - book[b]) / 2);
+        tag.style.setProperty('--hit', `${over(1, 'y', 'h')}px ${over(-1, 'x', 'w')}px ${over(-1, 'y', 'h')}px ${over(1, 'x', 'w')}px`);
+        const off = Math.hypot(turn_, a.pitch - pitch) - (aim === i ? 0.03 : 0);      // wat al is aangewezen, blijft dat net iets langer
         if (off < (i === GAP ? 0.38 : 0.2) && off < close) { close = off; best = i; }
       } else {                                      // ernaast: een streepje aan de kant waar je heen moet draaien
         const left = turn_ > 0;
@@ -794,9 +803,9 @@ export async function createJourney({ sound, toPage, no3d, headset }) {
       tag.style.width = `${bw}px`; tag.style.height = `${bh}px`;
       tag.style.transform = `translate(${x - bw / 2}px,${y - bh / 2}px)`;
     });
-    // op een klein scherm mogen de streepjes niet onder de knoppen zakken
-    if (phone()) for (const left of [true, false]) {
-      let most = h - edge[2] - (low.matches ? 92 : 140);
+    // de streepjes mogen niet onder de knoppen zakken
+    for (const left of [true, false]) {
+      let most = h - edge[2] - (phone() && !low.matches ? 140 : 92);
       for (const tag of tags.filter((b) => b.classList.contains('off') && b.side === left).sort((a, b) => b.y - a.y)) {
         if (tag.y > most) { tag.y = most; tag.style.transform = `translate(${(left ? 24 + edge[3] : w - 24 - edge[1]) - 22}px,${most - 30}px)`; }
         most = tag.y - 62;

@@ -29,7 +29,7 @@ export function createWorld({ stage, sound }) {
   box.hidden = true;
   box.append(scene);
   stage.append(box);
-  let stations = [], P = 800;
+  let stations = [], P = 800, asked = 0;
 
   // Elke sectie van de pagina wordt een bladzijde met losse stukken: kaarten met tekst en schermen met beeld.
   function build(doc) {
@@ -64,14 +64,21 @@ export function createWorld({ stage, sound }) {
     stations = [...scene.children];
   }
 
+  // Geeft false als het boek intussen alweer dicht is.
   async function open(id) {
-    const doc = await fetchPage(id);
+    const mine = ++asked, doc = await fetchPage(id);
+    if (mine !== asked) return false;
     const look = doc.body.style;
     for (const k of ['--field', '--on', '--mark', '--tint']) box.style.setProperty(k, look.getPropertyValue(k));
     build(doc);
     box.hidden = false;
     measure();
-    if (id === 'pi-trainer') (await import('./pi.js')).playPi(scene, (n, good) => sound.play(good ? 'digit' : 'wrong', n));
+    if (id === 'pi-trainer') {
+      const { playPi } = await import('./pi.js');
+      if (mine !== asked) return false;
+      playPi(scene, (n, good) => sound.play(good ? 'digit' : 'wrong', n));
+    }
+    return true;
   }
   // Past een bladzijde niet op het scherm, dan hangt hij iets verder weg; een lange kaart kan zelf schuiven.
   // Op een telefoon hangt hij precies in het vrije stuk boven de knoppen, of boven het toetsenbord (see).
@@ -127,7 +134,7 @@ export function createWorld({ stage, sound }) {
     get ready() { return stations.length > 0; },
     leave(i) { stations[i]?.querySelectorAll('video').forEach((v) => v.pause()); },
     focus(i) { stations[i]?.focus({ preventScroll: true }); },
-    close() { scene.querySelectorAll('video').forEach((v) => v.pause()); sound.duck(false); scene.replaceChildren(); stations = []; box.hidden = true; },
+    close() { asked++; scene.querySelectorAll('video').forEach((v) => v.pause()); sound.duck(false); scene.replaceChildren(); stations = []; box.hidden = true; },
     shade(v) { box.style.opacity = v; },
   };
 }
