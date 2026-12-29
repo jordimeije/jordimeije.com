@@ -34,8 +34,11 @@ python -m http.server 8000
 1. Kopieer een map zoals `pi-trainer/` en pas tekst, beelden en de kleuren op `<body>` aan.
 2. Kopieer in `index.html` een `<article class="work">` en voeg het project toe aan het menu. De 3D-versie neemt de tekst hieruit over.
 3. Zet een staande omslag (512 × 768) in `assets/img/books/`.
-4. Voeg in `assets/js/art.js` een boek toe aan `books`, en op dezelfde plek in de rij een regel aan `books` in `assets/js/journey.js`. Daar kies je ook de wand, de plank en de wereld in het boek (`world`, zie `WORLD` in `shaders.js`).
-5. Geef het boek in `assets/js/sound.js` een eigen klank in `MIX`.
+4. Voeg in `assets/js/art.js` een boek toe aan `books`, en op dezelfde plek in de rij een regel aan `books` in `assets/js/journey.js`. Daar kies je ook de wand, de plank en de wereld in het boek (`world`, zie `WORLD` in `shaders.js`). De plek op de plank is `z`: blijf uit de buurt van de staander (|z| tussen 0,62 en 0,84) en van de andere boeken op die plank.
+5. Geef het boek in `assets/js/sound.js` een eigen klank in `MIX` en een toon in `CHIMES`, in dezelfde volgorde als de boeken. Brein-CV blijft de laatste.
+6. Zet het project ook in het menu van de andere projectpagina's en laat "Next project" kloppen.
+
+De ruggen staan met vier tegelijk op één laag van het plaatje voor de grafische kaart (`SPINES` in `art.js`). Bij meer boeken komt er vanzelf een laag bij.
 
 ## VR
 
@@ -60,6 +63,7 @@ Ziet de browser een VR-bril (bijvoorbeeld de browser van een Meta Quest), dan ve
 - Zonder WebGL2 is de knop 3D uitgeschakeld. Zonder JavaScript zie je de 2D-pagina.
 - Het echte Brein-CV laadt al op het beginscherm en draait live mee achter de kast. Verander je in `brein-cv/demo/js/data.js` de onderwerpen, dan verschuiven de neuronen; pas dan ook `brain-map.js` aan, dat is het beeld zolang het echte brein nog laadt.
 - Brein-CV laadt three.js van jsDelivr en lettertypen van Google Fonts.
+- De schermen en video's van in2canvas, flowkip, in2docs en poke-app tonen verzonnen klanten, uren, prijzen en titels. Gebruik er nooit echte klantgegevens voor.
 - Het lettertype van de site is Lexend (SIL Open Font License, `assets/fonts/lexend-OFL.txt`).
 - Speelt er in 3D een video, dan valt alle muziek stil tot de video stopt.
 - GitHub Pages kan geen mail versturen. Het contactformulier gaat daarom via [FormSubmit](https://formsubmit.co) naar info@jordimeije.com. Bij het eerste bericht stuurt FormSubmit een bevestigingsmail; pas na een klik daarin komen berichten door. Het adres staat in `assets/js/contact.js` en `contact/index.html`.

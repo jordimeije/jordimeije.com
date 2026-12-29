@@ -18,7 +18,7 @@ const SONG = [
 ];
 const FIGURE = [0, 2, 3, 1, 3, 2, 0, 1, 3, 2, 1, 2];
 const PI = '31415926535897932384626433832795028841971693993751058209749445923078164062862089986280348253421170679';
-const CHIMES = [66, 69, 71, 74, 78];  // elk project zijn eigen klok
+const CHIMES = [66, 69, 71, 74, 76, 62, 73, 81, 78];  // elk project zijn eigen klok, Brein-CV als laatste
 
 export function createSound(ctx) {
   const now = () => ctx.currentTime;
@@ -69,6 +69,10 @@ export function createSound(ctx) {
     'scroll-patrol': { pad: 0.9, bass: 1, arp: 0.35, high: 0, tune: 0.5, tick: 0, own: 1 },
     'supermarkt-scan': { pad: 0.5, bass: 1, arp: 0.9, high: 0.3, tune: 0.5, tick: 1, own: 1 },
     'puzzel-samen': { pad: 0.9, bass: 0.7, arp: 0.5, high: 0.7, tune: 1, tick: 0, own: 1 },
+    'in2canvas': { pad: 0.7, bass: 0.7, arp: 0.7, high: 0.4, tune: 0.4, tick: 0.3, own: 1 },
+    'flowkip': { pad: 0.8, bass: 1, arp: 0.6, high: 0, tune: 0.6, tick: 1, own: 1 },
+    'in2docs': { pad: 1, bass: 0.7, arp: 0.3, high: 0.5, tune: 0.7, tick: 0, own: 1 },
+    'poke-app': { pad: 0.6, bass: 0.9, arp: 1, high: 0.5, tune: 0.8, tick: 0.5, own: 1 },
     hush: { pad: 0.12, bass: 0, arp: 0, high: 0, tune: 0, tick: 0 },
   };
   let mood = '';
@@ -120,6 +124,16 @@ export function createSound(ctx) {
     } else if (mood === 'puzzel-samen') {          // steentjes die op hun plek vallen
       if (Math.random() < 0.30) click(layer.own, at, 0.20);
       if (i === 6) tone(layer.own, soft, chord.tones[3] + 12, at, EIGHTH, 0.05, 0.01, 1.2, 0.4);
+    } else if (mood === 'in2canvas') {             // een pennenstreek, en een loopje omhoog langs de lijn
+      if (i === 0 || i === 7) burst(layer.own, at, 0.26, 'bandpass', 1500, 3200, 0.10, 2.2, 0.10);
+      if (i > 7) tone(layer.own, soft, chord.tones[i - 8] + 12, at, EIGHTH * 0.7, 0.05, 0.008, 0.9, (i - 9.5) / 3);
+    } else if (mood === 'flowkip') {               // de werkdag tikt door, en aan het eind is er iets af
+      if (i % 2 === 0) click(layer.own, at, 0.10);
+      if (i === 9) { tone(layer.own, soft, chord.tones[2] + 12, at, EIGHTH * 0.6, 0.055, 0.006, 0.9, 0.3); tone(layer.own, soft, chord.tones[3] + 12, at + EIGHTH * 0.5, EIGHTH, 0.055, 0.006, 1.2, 0.3); }
+    } else if (mood === 'in2docs') {               // iemand typt, met pauzes
+      if (i % 6 !== 5) for (const d of [0, 0.5]) if (Math.random() < 0.62) click(layer.own, at + d * EIGHTH + Math.random() * 0.03, 0.07 + Math.random() * 0.06);
+    } else if (mood === 'poke-app') {              // een vrolijk deuntje dat meehuppelt
+      if ([0, 2, 3, 6, 8, 9, 11].includes(i)) tone(layer.own, organ, chord.tones[[0, 2, 3, 1, 2, 3, 2][[0, 2, 3, 6, 8, 9, 11].indexOf(i)]] + 12, at, EIGHTH * 0.45, 0.045, 0.006, 0.4, i % 2 ? 0.4 : -0.4);
     }
   }
   // Plant de noten vooruit tot aan het opgegeven moment.
@@ -280,6 +294,10 @@ export function createSound(ctx) {
     else if (id === 'scroll-patrol') [0, 0.16, 0.32].forEach((d, i) => { burst(fx, t + 0.2 + d, 0.03, 'bandpass', i % 2 ? 1500 : 2300, 1400, 0.4, 9, 0.001); });
     else if (id === 'supermarkt-scan') beep(fx, t + 0.34, 0.05, 1976);
     else if (id === 'puzzel-samen') [0, 0.09, 0.16].forEach((d) => click(fx, t + 0.26 + d, 0.30));
+    else if (id === 'in2canvas') burst(fx, t + 0.24, 0.30, 'bandpass', 1300, 3400, 0.22, 2.4, 0.12);
+    else if (id === 'flowkip') [74, 81].forEach((m, i) => bell(m, t + 0.28 + i * 0.12, 0.030));
+    else if (id === 'in2docs') [0, 0.07, 0.13, 0.22].forEach((d) => click(fx, t + 0.24 + d, 0.16));
+    else if (id === 'poke-app') [78, 83, 86].forEach((m, i) => tone(fx, organ, m, t + 0.24 + i * 0.07, 0.05, 0.05, 0.005, 0.3));
   }
   const digit = (d) => bell(71 + [0, 2, 3, 5, 7, 8, 10, 12, 14, 15][d], now(), 0.075);
   const wrong = () => { thump(fx, now(), 150, 70, 0.4, 0.5); tone(fx, organ, 46, now(), 0.25, 0.10, 0.01, 0.3); };

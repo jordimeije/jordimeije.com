@@ -1,6 +1,6 @@
 // De shaders van de hoofdpagina. Alles is ruimte in eenheden van de Schwarzschildstraal:
 // de horizon ligt op r = 1, de fotonenring op r = 1,5 en de schijf begint op r = 3.
-import { BOOKS } from './art.js';
+import { BOOKS, SPINES } from './art.js';
 import { NEURONS } from './brain-map.js';
 
 export const VERT = `#version 300 es
@@ -211,6 +211,7 @@ void main() {
 // Het licht komt van achter de boeken, uit de kamers aan de andere kant.
 export const TESSERACT = HEAD + `
 #define COUNT ${BOOKS}
+#define SPINES ${SPINES}
 #define CELLS ${NEURONS.length}
 precision highp sampler2DArray;
 uniform vec2 uRes;
@@ -223,7 +224,7 @@ uniform float uFade;
 uniform vec2 uJitter;
 uniform int uSteps;
 uniform sampler2D uNoise;
-uniform sampler2DArray uArt;   // de omslagen en één laag met de ruggen
+uniform sampler2DArray uArt;   // de omslagen, en daarna lagen met steeds SPINES ruggen naast elkaar
 uniform vec3 uBook[COUNT];     // plek van elk projectboek
 uniform mat3 uBookAxes[COUNT]; // kolommen: breedte, hoogte, dikte
 uniform vec4 uSlot[COUNT];     // xyz = de plek in de kast, w = hoeveel licht er achter het boek vandaan komt
@@ -710,12 +711,12 @@ void main() {
   if (seen) {
     vec2 uv; float layer = float(hit);
     vec3 art;
-    float lod = log2(max(0.75 * 1024.0 * px * tb / (BOOK.x * 2.0), 1.0));
+    float lod = log2(max(0.75 * float(textureSize(uArt, 0).x) * px * tb / (BOOK.x * 2.0), 1.0));
     bool cloth = hn.x < -0.5 || abs(hn.z) > 0.5;                     // omslag of rug, dus geen bladzijden
     vec3 T = abs(hn.z) > 0.5 ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 0.0, 1.0), B = vec3(0.0, 1.0, 0.0);
     vec2 at = vec2(dot(hp, T), hp.y), k_ = vec2(0.5 / BOOK.x, -0.5 / BOOK.y);
     vec3 a0 = vec3(0.5, 0.5, layer);
-    if (hn.x < -0.5) { k_.x = 0.5 / BOOK.z / float(COUNT); a0 = vec3((layer + 0.5) / float(COUNT), 0.5, float(COUNT)); }
+    if (hn.x < -0.5) { k_.x = 0.5 / BOOK.z / float(SPINES); a0 = vec3((float(hit % SPINES) + 0.5) / float(SPINES), 0.5, float(COUNT + hit / SPINES)); }
     else if (hn.z < -0.5) k_.x = -k_.x;          // ook achterop staat de omslag, zodat je hem van elke kant herkent
     if (cloth) art = textureLod(uArt, a0 + vec3(at * k_, 0.0), lod).rgb;
     else {                                       // de bladzijden
@@ -775,7 +776,7 @@ void main() {
 }`;
 
 // ------------------------------------------------------------------ in een boek
-// Vier werelden, één per project. Je kijkt langs -z; achter de bladzijde (z > 0) is niets.
+// Een wereld per project. Je kijkt langs -z; achter de bladzijde (z > 0) is niets.
 export const WORLD = HEAD + `
 uniform vec2 uRes;
 uniform vec3 uCam;
@@ -785,7 +786,7 @@ uniform float uTan;
 uniform float uTime;
 uniform float uFade;
 uniform vec2 uJitter;
-uniform int uKind;             // 0 cijfers, 1 klok, 2 streepjescode, 3 kruiswoord
+uniform int uKind;             // 0 cijfers, 1 klok, 2 streepjescode, 3 kruiswoord, 4 canvas, 5 planning, 6 papier, 7 schermpjes
 uniform vec3 uInk;
 uniform vec3 uMark;
 uniform float uLoud;           // 1 onderweg, lager als je leest: dan houdt de achtergrond zich rustig
@@ -855,8 +856,97 @@ void main() {
     vec3 e = vec3(0.75, 0.86, 1.0) * tick * 1.1 + dial * mix(vec3(0.05, 0.14, 0.34), uMark * 0.62, done) + uMark * edge * dial * 1.8;
     e += vec3(0.3, 0.5, 0.9) * (BAND(f, 0.325, 0.332) + BAND(f, 0.728, 0.735)) * 0.8;
     col = mix(col, e, exp(-t * 0.105) * step(p.z, 0.0));
+  } else if (uKind == 4 || uKind == 6) {     // losse vlakken om je heen: frames op een canvas (4) of bladen papier (6)
+    float T = 1.0;
+    vec3 sum = vec3(0.0);
+    float first = max(ceil(-o.z / 1.5), 1.0);
+    if (v.z < -0.02) for (int i = 0; i < 20; i++) {
+      float k = first + float(i), t = (-k * 1.5 - o.z) / v.z;
+      if (t < 0.25) continue;
+      vec2 at = o.xy + v.xy * t;
+      float w = px * t, aa = w + 0.004, lit = exp(-t * 0.10), near = smoothstep(0.3, 1.8, t);
+      if (uKind == 4) {                        // de lijnen die van frame naar frame lopen, en het raster met stippen
+        vec2 g = (fract(at / 0.8) - 0.5) * 0.8;
+        sum += T * vec3(0.55, 0.45, 0.9) * (1.0 - smoothstep(0.018, 0.018 + aa, length(g))) * 0.22 * lit * near * step(2.0, length(at));
+      }
+      for (int j = 0; j < 3; j++) {
+        float h = hash(vec3(k, float(j), 11.0)), a = (float(j) + 0.7 * h) * TAU / 3.0 + k * 2.399;
+        vec2 mid = vec2(cos(a), sin(a)) * (3.5 + 1.5 * fract(h * 17.0)), half_ = uKind == 6 ? vec2(0.72, 1.02) : h < 0.35 ? vec2(0.42, 0.86) : vec2(1.05, 0.64);
+        float turn = uKind == 6 ? (fract(h * 29.0) - 0.5) * 0.9 + 0.10 * sin(uTime * 0.3 + h * 20.0) : 0.0;
+        mid += 0.08 * vec2(sin(uTime * 0.4 + h * 30.0), cos(uTime * 0.33 + h * 40.0));
+        vec2 p = at - mid;
+        p = vec2(p.x * cos(turn) + p.y * sin(turn), p.y * cos(turn) - p.x * sin(turn));
+        vec2 d = abs(p) - half_;
+        float out_ = max(d.x, d.y);
+        if (out_ > 0.2) continue;
+        float fill = 1.0 - smoothstep(-aa, aa, out_);
+        vec2 q = p / half_ * 0.5 + 0.5;        // 0-1 vanaf linksonder
+        vec3 e;
+        if (uKind == 6) {                      // een blad: een blokje kleur, een kop en regels die een voor een getypt worden
+          float row = floor((1.0 - q.y) * 16.0), fy = fract((1.0 - q.y) * 16.0), r = hash(vec3(row, k, float(j)));
+          float line = step(3.0, row) * step(row, 13.0) * step(0.25, r), long_ = 0.12 + 0.76 * (0.45 + 0.55 * fract(r * 13.0));
+          float typed = fract(uTime * 0.05 + h * 5.0) * 1.35 * 11.0 - (row - 3.0);        // de regels verschijnen van boven naar beneden
+          long_ = min(long_, 0.12 + 0.76 * clamp(typed, 0.0, 1.0));
+          float soft = clamp(w * 22.0, 0.02, 0.5);
+          float ink = line * step(0.12, q.x) * (1.0 - smoothstep(long_ - 0.004, long_ + 0.004, q.x)) * smoothstep(0.30 - soft, 0.30 + soft, fy) * (1.0 - smoothstep(0.70 - soft, 0.70 + soft, fy));
+          float logo = step(0.12, q.x) * step(q.x, 0.28) * step(0.84, q.y) * step(q.y, 0.94);
+          e = mix(vec3(0.62, 0.60, 0.68), row < 4.0 ? vec3(0.06, 0.04, 0.10) : vec3(0.26, 0.24, 0.32), ink);
+          e = mix(e, vec3(0.26, 0.004, 0.9), logo);
+          e += vec3(0.5, 0.1, 1.0) * 1.6 * step(0.0, typed) * step(typed, 1.0) * line * exp(-abs(q.x - long_) * 60.0);
+          e *= 0.55;
+          sum += T * e * fill * lit * near;
+          T *= 1.0 - fill * near * 0.94;
+        } else {                               // een frame: vlak, rand en vier handgrepen; af en toe wordt er een gekozen
+          float chosen = smoothstep(0.80, 0.9, sin(uTime * 0.35 + h * 60.0));
+          vec3 hue = chosen > 0.0 ? mix(vec3(0.30, 0.10, 0.9), uMark, chosen) : vec3(0.30, 0.10, 0.9);
+          float rim = 1.0 - smoothstep(0.018, 0.018 + aa, abs(out_));
+          vec2 c = abs(abs(p) - half_);
+          float grip = 1.0 - smoothstep(0.07, 0.07 + aa, max(c.x, c.y));
+          float hill = step(q.y, 0.22 + 0.30 * (1.0 - abs(fract(q.x * 1.5 + h) * 2.0 - 1.0))), sun = 1.0 - smoothstep(0.13, 0.13 + aa, length(p - half_ * vec2(0.45, 0.42)));
+          e = mix(vec3(0.16, 0.12, 0.34), hue * 0.45, hill) + vec3(1.0, 0.45, 0.06) * sun * 0.6;
+          e = mix(e * fill * 0.75, hue * 1.3, rim);
+          e = mix(e, vec3(0.9), grip);
+          float on = max(fill, max(rim, grip));
+          sum += T * e * on * lit * near;
+          T *= 1.0 - on * near * 0.90;
+        }
+      }
+    }
+    if (uKind == 4) for (int i = 0; i < 9; i++) {      // een lijn die door de ruimte slingert, met een stip die eroverheen loopt
+      float k = floor(-o.z / 3.0) + float(i);
+      #define KNOT(n) vec3(cos((n) * 2.1) * 2.7, sin((n) * 2.1) * 2.1, -(n) * 3.0)
+      vec3 a = KNOT(k), b = KNOT(k + 1.0) - a, w0 = a - o;
+      float bb = dot(b, b), bd = dot(b, v), s = clamp((dot(w0, v) * bd - dot(w0, b)) / max(bb - bd * bd, 1e-4), 0.0, 1.0), t = max(dot(w0 + b * s, v), 0.3);
+      float d = length(w0 + b * s - v * t), run = exp(-pow(abs(fract(uTime * 0.22) - s) * 14.0, 2.0)) * step(0.5, fract(k * 0.5) + 0.01);
+      sum += uMark * (exp(-d * d / (0.00025 + px * px * t * t)) * 0.8 + run * exp(-d * d * 90.0) * 1.5) * exp(-t * 0.13) * smoothstep(0.3, 1.5, t);
+    }
+    col = col * T + sum * 1.15;
+  } else if (uKind == 7) {                   // een koker van schermpjes, elk met een eigen tekening en een balk die volloopt
+    const float R = 3.6;
+    float a = dot(v.xy, v.xy), b = dot(o.xy, v.xy), c = dot(o.xy, o.xy) - R * R;
+    float t = (-b + sqrt(max(b * b - a * c, 0.0))) / max(a, 1e-6);
+    FAR_AWAY(t);
+    vec3 p = o + v * t;
+    const float N = 9.0, LONG = 1.72;
+    float ring = floor(p.z / LONG), an = fract(atan(p.x, p.y) / TAU + ring * 0.5 / N + uTime * 0.004 * (mod(ring, 2.0) < 0.5 ? 1.0 : -1.0)) * N;
+    float cell = floor(an), h = hash(vec3(cell, ring, 3.0)), w = px * t / max(sqrt(a), 0.15), aa = w + 0.005;
+    vec2 size = vec2(TAU * R / N, LONG), q = vec2(fract(an), fract(p.z / LONG)), m = (q - 0.5) * size;
+    vec2 d = abs(m) - size * 0.5 + 0.22;
+    float edge = length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - 0.12, in_ = 1.0 - smoothstep(-aa, aa, edge);
+    vec3 hue = 0.5 + 0.5 * cos(TAU * (h * 0.9 + vec3(0.0, 0.28, 0.55)));
+    hue = mix(hue * hue, uMark, step(0.72, h));
+    float hill = smoothstep(-aa, aa, 0.16 * sin(m.x * 3.0 + h * 20.0) - 0.22 + 0.2 * h - m.y), disc = 1.0 - smoothstep(0.17, 0.17 + aa, length(m - vec2(0.55 * (fract(h * 7.0) - 0.5), 0.28)));
+    vec3 e = mix(hue * 0.30, hue * 0.09, hill) + mix(vec3(1.0, 0.75, 0.45), hue, 0.3) * disc * 0.5 * (1.0 - hill);
+    float played = clamp(fract(uTime * (0.02 + 0.04 * fract(h * 11.0)) + h * 3.0) * 1.15, 0.0, 1.0), bar = smoothstep(aa, -aa, abs(m.y + size.y * 0.5 - 0.24) - 0.028);
+    e = mix(e, q.x < 0.12 + 0.76 * played ? uMark * 1.5 : vec3(0.18), bar * step(0.12, q.x) * step(q.x, 0.88));
+    float now_ = smoothstep(0.86, 0.95, sin(uTime * 0.5 + h * 50.0));                       // dit scherm is nu aan de beurt
+    float tri = max(abs(m.y) * 0.87 + m.x * 0.5, -m.x) - 0.12;
+    e = mix(e, vec3(1.0), (1.0 - smoothstep(-aa, aa, tri)) * (0.25 + 0.75 * now_));
+    e *= in_;
+    e += uMark * now_ * exp(-abs(edge) * 16.0) * 1.1;
+    col = mix(col, e, exp(-t * 0.105) * step(p.z, 0.0));
   } else {
-    vec2 box = uKind == 2 ? vec2(3.6, 2.5) : vec2(3.6, 2.8);
+    vec2 box = uKind == 3 ? vec2(3.6, 2.8) : vec2(3.6, 2.5);
     vec2 tt = (sign(v.xy) * box - o.xy) / (abs(v.xy) + 1e-5) * sign(v.xy + 1e-9);
     bool side = tt.x < tt.y;
     float t = min(tt.x, tt.y);
@@ -882,6 +972,22 @@ void main() {
         float line = smoothstep(0.03 + w, 0.0, abs(fract(p.x / 1.2) - 0.5) * 1.2) + smoothstep(0.03 + w, 0.0, abs(fract(p.z / 2.3) - 0.5) * 2.3);
         e = vec3(0.02, 0.09, 0.055) + vec3(0.05, 0.20, 0.12) * line + vec3(1.0, 0.05, 0.03) * beam * 0.7;
       }
+    } else if (uKind == 5) {                 // een planning langs de wanden: dagen achter elkaar, met een lijn die met de tijd meeloopt
+      float now_ = -mod(uTime * 0.9, 22.0) + floor(o.z / 22.0) * 22.0 + 11.0;               // de tijd, elke 22 opnieuw
+      float past = mod(p.z - now_ + 11.0, 22.0) - 11.0, line = exp(-abs(past) * 14.0);
+      float day = abs(fract(p.z / 1.8) - 0.5) * 1.8, grid = 1.0 - smoothstep(0.010, 0.010 + w * 1.5, 0.9 - day);
+      if (side) {
+        float row = floor((p.y + 2.5) / 0.625), fy = fract((p.y + 2.5) / 0.625), shift = hash(vec3(row, face, 1.0)) * 9.0, slot = floor((p.z + shift) / 4.5), u = (fract((p.z + shift) / 4.5) - 0.5) * 4.5;
+        float h = hash(vec3(slot, row, face + 4.0)), long_ = 0.55 + 1.45 * fract(h * 7.0);
+        vec2 d = abs(vec2(u, (fy - 0.5) * 0.625)) - vec2(long_, 0.20) + 0.10;
+        float edge = length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - 0.10, bar = (1.0 - smoothstep(-w, w + 0.006, edge)) * step(0.18, h);
+        vec3 hue = h < 0.42 ? vec3(0.02, 0.44, 0.44) : h < 0.62 ? uMark : h < 0.80 ? vec3(0.40, 0.17, 0.95) : vec3(0.62, 0.70, 0.72);
+        float done = smoothstep(-0.02, 0.02, past);                                            // wat geweest is, is ingevuld
+        e = vec3(0.004, 0.030, 0.036) + vec3(0.02, 0.16, 0.18) * grid * 0.8;
+        e = mix(e, hue * mix(0.10, 0.55, done), bar);
+        e += hue * bar * exp(-abs(edge + 0.02) * 60.0) * 0.45;
+      } else e = vec3(0.004, 0.036, 0.044) + vec3(0.03, 0.22, 0.25) * grid;
+      e += uMark * line * 1.5;
     } else {                                 // gangen van kruiswoordvakjes waar steeds letters in verschijnen
       vec2 g = (side ? vec2(-p.z * (face < 0.5 ? -1.0 : 1.0), p.y) : vec2(p.x, -p.z * (face < 2.5 ? -1.0 : 1.0))) / 0.8;
       vec2 id = floor(g), q = fract(g);

@@ -198,6 +198,8 @@ h2{font-size:clamp(2.2rem,4.2vw,3.6rem);font-weight:200;line-height:1.04;letter-
 .cover:hover img{outline:2px solid var(--gold);outline-offset:4px}
 .contact{margin-top:clamp(72px,14vh,150px);min-height:40vh;scroll-margin-top:9vh}
 
+/* laag scherm: het menu in twee kolommen, anders valt de knop eronder buiten beeld */
+@media(min-width:861px) and (max-height:860px){.page nav{grid-template-columns:auto auto;column-gap:2rem}}
 @media(max-width:860px){
   .page{display:block}
   .page header{position:static;height:auto;padding-bottom:8px}

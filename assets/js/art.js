@@ -110,16 +110,100 @@ function puzzelSamen(g) {
   face(706, 716);
 }
 
+// Een canvas met een geselecteerd frame, en lijnen naar een ruit en een rondje.
+function in2canvas(g) {
+  const dark = '#17122b', purple = '#8000ff';
+  g.lineCap = g.lineJoin = 'round';
+  g.fillStyle = 'rgba(23,18,43,.20)';
+  for (let y = 120; y < 960; y += 74) for (let x = 66; x < 1000; x += 74) { g.beginPath(); g.arc(x, y, 6, 0, TAU); g.fill(); }
+  g.strokeStyle = dark; g.lineWidth = 15;
+  g.beginPath(); g.moveTo(560, 540); g.bezierCurveTo(560, 720, 330, 640, 330, 740); g.stroke();
+  g.beginPath(); g.moveTo(560, 540); g.bezierCurveTo(560, 700, 760, 640, 760, 730); g.stroke();
+  g.fillStyle = '#ffffff';
+  g.beginPath(); g.moveTo(330, 716); g.lineTo(440, 808); g.lineTo(330, 900); g.lineTo(220, 808); g.closePath(); g.fill(); g.stroke();
+  g.beginPath(); g.arc(760, 808, 84, 0, TAU); g.fill(); g.stroke();
+  g.fillRect(220, 170, 600, 400);
+  g.save();
+  g.beginPath(); g.rect(220, 170, 600, 400); g.clip();
+  g.fillStyle = '#e9dcff'; g.fillRect(220, 170, 600, 400);
+  g.fillStyle = '#ff9d2e'; g.beginPath(); g.arc(680, 290, 52, 0, TAU); g.fill();
+  g.fillStyle = '#b77bff'; g.beginPath(); g.moveTo(200, 590); g.lineTo(400, 320); g.lineTo(600, 590); g.fill();
+  g.fillStyle = purple; g.beginPath(); g.moveTo(430, 590); g.lineTo(610, 400); g.lineTo(830, 590); g.fill();
+  g.restore();
+  g.strokeStyle = purple; g.lineWidth = 14; g.strokeRect(220, 170, 600, 400);
+  for (const [x, y] of [[220, 170], [820, 170], [220, 570], [820, 570]]) { g.fillStyle = '#fff'; g.fillRect(x - 25, y - 25, 50, 50); g.strokeRect(x - 25, y - 25, 50, 50); }
+  g.fillStyle = dark; g.strokeStyle = '#ffffff'; g.lineWidth = 12;
+  g.beginPath(); g.moveTo(806, 556); g.lineTo(850, 712); g.lineTo(884, 646); g.lineTo(954, 622); g.closePath(); g.stroke(); g.fill();
+}
+
+// Een werkweek met geschreven uren, en de klok die nog loopt.
+function flowkip(g) {
+  const week = [[['#ffffff', 190], ['#8fe3dc', 250]], [['#8fe3dc', 330], ['#ffb84d', 120]], [['#ffffff', 270], ['#c79bff', 180]], [['#ffb84d', 150], ['#8fe3dc', 130]], []];
+  week.forEach((day, i) => {
+    const x = 122 + i * 160;
+    g.fillStyle = 'rgba(255,255,255,.10)';
+    g.beginPath(); g.roundRect(x, 340, 140, 500, 26); g.fill();
+    let y = 840;
+    for (const [k, h] of day) { y -= h; g.fillStyle = k; g.beginPath(); g.roundRect(x, y + 5, 140, h - 10, 22); g.fill(); }
+  });
+  g.fillStyle = '#fff'; g.beginPath(); g.arc(726, 292, 168, 0, TAU); g.fill();
+  g.strokeStyle = '#ffb84d'; g.lineWidth = 34; g.lineCap = 'round';
+  g.beginPath(); g.arc(726, 292, 122, -Math.PI / 2, Math.PI * 0.72); g.stroke();
+  g.fillStyle = '#063f45';
+  g.beginPath(); g.roundRect(678, 234, 34, 116, 12); g.roundRect(740, 234, 34, 116, 12); g.fill();
+}
+
+// Links de bron, rechts het opgemaakte blad.
+function in2docs(g) {
+  g.save();
+  g.translate(392, 490); g.rotate(-0.10);
+  g.fillStyle = '#25103f'; g.beginPath(); g.roundRect(-240, -330, 480, 660, 30); g.fill();
+  const code = [[0, 120, '#ffb84d'], [0, 250, '#c79bff'], [40, 190, '#7ee0c6'], [40, 230, '#ffffff'], [40, 140, '#7ee0c6'], [0, 60, '#c79bff'], [0, 210, '#ffb84d'], [40, 170, '#ffffff'], [40, 220, '#7ee0c6'], [0, 60, '#c79bff']];
+  code.forEach(([x, w, k], i) => { g.fillStyle = k; g.beginPath(); g.roundRect(-196 + x, -270 + i * 56, w, 22, 11); g.fill(); });
+  g.restore();
+  g.save();
+  g.translate(664, 540); g.rotate(0.07);
+  g.shadowColor = 'rgba(20,0,50,.45)'; g.shadowBlur = 50; g.shadowOffsetY = 18;
+  g.fillStyle = '#ffffff'; g.fillRect(-235, -332, 470, 664);
+  g.shadowColor = 'transparent';
+  g.fillStyle = '#8a05ff'; g.beginPath(); g.roundRect(-180, -276, 90, 90, 18); g.fill();
+  g.fillStyle = '#1b1426'; g.beginPath(); g.roundRect(-180, -146, 290, 40, 10); g.fill();
+  g.fillStyle = '#c9c2d4';
+  [350, 330, 360, 240].forEach((w, i) => { g.beginPath(); g.roundRect(-180, -72 + i * 40, w, 18, 9); g.fill(); });
+  g.fillStyle = '#f1e6ff'; g.beginPath(); g.roundRect(-180, 110, 360, 160, 16); g.fill();
+  g.fillStyle = '#8a05ff';
+  [[-156, 134, 150], [-156, 180, 190], [-156, 226, 110], [92, 134, 64], [92, 180, 64], [92, 226, 64]].forEach(([x, y, w]) => { g.beginPath(); g.roundRect(x, y, w, 20, 10); g.fill(); });
+  g.restore();
+}
+
+// Afleveringen op een rij, met de volgende in beeld.
+function pokeApp(g) {
+  const dark = '#14151e';
+  [['#ffb199', 180, 470], ['#7c2f3d', 290, 600]].forEach(([k, y, w], i) => { g.fillStyle = k; g.beginPath(); g.roundRect(C - w / 2, y - i * 24, w, 300, 44); g.fill(); });
+  g.fillStyle = dark; g.beginPath(); g.roundRect(142, 344, 740, 440, 56); g.fill();
+  g.fillStyle = '#ffffff'; g.strokeStyle = '#ffffff'; g.lineWidth = 44; g.lineJoin = 'round';
+  g.beginPath(); g.moveTo(452, 446); g.lineTo(610, 540); g.lineTo(452, 634); g.closePath(); g.fill(); g.stroke();
+  g.fillStyle = 'rgba(255,255,255,.24)'; g.beginPath(); g.roundRect(204, 710, 616, 22, 11); g.fill();
+  g.fillStyle = '#ff684c'; g.beginPath(); g.roundRect(204, 710, 390, 22, 11); g.fill();
+  g.beginPath(); g.arc(594, 721, 26, 0, TAU); g.fill();
+  [0, 1, 2, 3, 4].forEach((i) => { g.fillStyle = i < 2 ? dark : 'rgba(20,21,30,.30)'; g.beginPath(); g.arc(C - 144 + i * 72, 856, 20, 0, TAU); g.fill(); });
+}
+
 const books = [
   { name: ['Pi', 'Trainer'], paint: piTrainer, bg: '#1c43c4', ink: '#ffffff', mark: '#ffc93c' },
   { name: ['Scroll', 'Patrol'], paint: scrollPatrol, bg: '#0a4fb3', ink: '#ffffff', mark: '#ffc425' },
   { name: ['Supermarkt', 'Scan'], paint: supermarktScan, bg: '#ffd60a', ink: '#10100c', mark: '#0b6b42' },
   { name: ['Puzzel', 'Samen'], paint: puzzelSamen, bg: '#12355c', ink: '#ffffff', mark: '#f7971d' },
+  { name: ['in2canvas'], paint: in2canvas, bg: '#c8f135', ink: '#17122b', mark: '#8000ff' },
+  { name: ['flowkip'], paint: flowkip, bg: '#00606c', ink: '#ffffff', mark: '#ffb84d' },
+  { name: ['in2docs'], paint: in2docs, bg: '#8a05ff', ink: '#ffffff', mark: '#e3c8ff' },
+  { name: ['poke-app'], paint: pokeApp, bg: '#ff684c', ink: '#14151e', mark: '#14151e' },
 ];
 export const BOOKS = books.length;
+export const SPINES = 4;             // zoveel ruggen naast elkaar op één laag; meer wordt onscherp
 
 const W = 768, H = 1152;
-const SHARP = 4 / 3;                 // getekend op 1024 × 1536
+const SHARP = matchMedia('(pointer: coarse)').matches ? 1 : 4 / 3;   // getekend op 1024 × 1536, op een telefoon 768 × 1152: dat scheelt geheugen
 function sheet(paint) {
   const c = document.createElement('canvas');
   c.width = W * SHARP;
@@ -146,13 +230,13 @@ const cover = (b, i) => sheet((g) => {
   b.paint(g);
   g.restore();
   g.fillStyle = b.ink;
-  g.font = `600 ${b.name[0].length > 8 ? 106 : 128}px ${FONT}`;
+  g.font = `600 ${Math.max(...b.name.map((n) => n.length)) > 8 ? 106 : 128}px ${FONT}`;
   b.name.forEach((n, k) => g.fillText(n, 62, H - 70 - (b.name.length - 1 - k) * 122));
 });
 
-const spines = () => sheet((g) => {
-  const w = W / books.length;
-  books.forEach((b, i) => {
+const spines = (part) => sheet((g) => {
+  const w = W / SPINES;
+  part.forEach((b, i) => {
     g.fillStyle = b.bg;
     g.fillRect(i * w, 0, w + 1, H);
     g.fillStyle = b.mark;
@@ -170,7 +254,7 @@ const spines = () => sheet((g) => {
   });
 });
 
-export const covers = () => [...books.map(cover), spines()];
+export const covers = () => [...books.map(cover), ...Array.from({ length: Math.ceil(BOOKS / SPINES) }, (_, i) => spines(books.slice(i * SPINES, (i + 1) * SPINES)))];
 
 // Alle cijfers en letters in vakjes van 128 × 128, voor de werelden in de boeken.
 export function glyphs() {

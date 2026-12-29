@@ -15,6 +15,10 @@ const books = [
   { id: 'scroll-patrol', side: -1, z: 1.55, row: 1, tint: [0.003, 0.078, 0.45], color: '#2f8bff', world: 1, ink: [0.003, 0.078, 0.45], mark: [1.0, 0.55, 0.02] },
   { id: 'supermarkt-scan', side: 1, z: -0.35, row: -1, tint: [1.0, 0.66, 0.004], color: '#ffd60a', world: 2, ink: [0.004, 0.15, 0.055], mark: [1.0, 0.67, 0.004] },
   { id: 'puzzel-samen', side: -1, z: -1.6, row: 1, tint: [0.02, 0.10, 0.28], color: '#f7971d', world: 3, ink: [0.006, 0.036, 0.107], mark: [0.93, 0.37, 0.03] },
+  { id: 'in2canvas', side: 1, z: -1.5, row: 0, tint: [0.45, 0.80, 0.03], color: '#c8f135', world: 4, ink: [0.070, 0.022, 0.20], mark: [0.586, 0.883, 0.031] },
+  { id: 'flowkip', side: 1, z: 0.36, row: 1, tint: [0.0, 0.20, 0.25], color: '#2bb8c4', world: 5, ink: [0.0, 0.075, 0.095], mark: [1.0, 0.488, 0.072] },
+  { id: 'in2docs', side: -1, z: 1.75, row: -1, tint: [0.26, 0.004, 1.0], color: '#a64dff', world: 6, ink: [0.095, 0.004, 0.36], mark: [0.76, 0.58, 1.0] },
+  { id: 'poke-app', side: -1, z: -1.7, row: -1, tint: [1.0, 0.139, 0.07], color: '#ff684c', world: 7, ink: [0.045, 0.020, 0.050], mark: [1.0, 0.139, 0.07] },
 ];
 // Brein-CV is geen boek: het ligt achter een hele kast. z = 0 is recht naast je.
 const gap = { id: 'brein-cv', side: -1, z: 0, row: 0, color: '#36e0d0', size: 0.03 };
