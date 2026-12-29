@@ -63,7 +63,7 @@ Ziet de browser een VR-bril (bijvoorbeeld de browser van een Meta Quest), dan ve
 - Zonder WebGL2 is de knop 3D uitgeschakeld. Zonder JavaScript zie je de 2D-pagina.
 - Het echte Brein-CV laadt al op het beginscherm en draait live mee achter de kast. Verander je in `brein-cv/demo/js/data.js` de onderwerpen, dan verschuiven de neuronen; pas dan ook `brain-map.js` aan, dat is het beeld zolang het echte brein nog laadt.
 - Brein-CV laadt three.js van jsDelivr en lettertypen van Google Fonts.
-- De schermen en video's van in2canvas, flowkip, in2docs en poke-app tonen verzonnen klanten, uren, prijzen en titels. Gebruik er nooit echte klantgegevens voor.
+- De schermen en video's van in2canvas, flowkip, in2docs, poke-app en VHS Restauratie tonen verzonnen klanten, uren, prijzen, titels en opnamen. Gebruik er nooit echte klantgegevens of familiebeelden voor.
 - Het lettertype van de site is Lexend (SIL Open Font License, `assets/fonts/lexend-OFL.txt`).
 - Speelt er in 3D een video, dan valt alle muziek stil tot de video stopt.
 - GitHub Pages kan geen mail versturen. Het contactformulier gaat daarom via [FormSubmit](https://formsubmit.co) naar info@jordimeije.com. Bij het eerste bericht stuurt FormSubmit een bevestigingsmail; pas na een klik daarin komen berichten door. Het adres staat in `assets/js/contact.js` en `contact/index.html`.

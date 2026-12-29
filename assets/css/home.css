@@ -129,8 +129,8 @@ h2{font-size:clamp(2.2rem,4.2vw,3.6rem);font-weight:200;line-height:1.04;letter-
 .screen img{height:min(66svh,620px);width:auto;border-radius:8%/4.4%;box-shadow:0 30px 80px rgb(0 0 0/.5)}
 .row .screen,.big .screen{--tilt:13deg}
 .hero .screen+.screen{margin-left:-9%;align-self:flex-end;translate:0 6%}
-.screen.broad{flex:1 1 38rem}
-.screen.broad img{width:100%;height:auto;border-radius:14px}
+.screen.broad,.hero .screen.broad{flex:1 1 38rem}
+.screen.broad img,.hero .screen.broad img{width:100%;height:auto;border-radius:14px}
 .big .card{flex-basis:24rem}
 .cinema{flex:0 1 min(62rem,108svh)}
 .cinema video{display:block;width:100%;height:auto;margin-top:1.2rem;border-radius:10px;background:#000}
@@ -236,7 +236,8 @@ h2{font-size:clamp(2.2rem,4.2vw,3.6rem);font-weight:200;line-height:1.04;letter-
   .hero .screen img{height:calc(var(--room)*.44)}
   .hero .screen{order:0}
   .hero .screen+.screen{margin-left:-30%;translate:0 2%}
-  .screen.broad{flex:none;width:100%}
+  .screen.broad,.hero .screen.broad{flex:none;width:100%}
+  .hero .screen.broad{grid-column:1/-1}
   .screen.broad img{height:auto}
   .cinema,.game{max-height:var(--room)}
   .know .card{transform:translateX(calc(var(--q)*(var(--n) - 1)*90%)) translateZ(calc(var(--in)*(-120px - var(--n)*90px)));flex:none;padding-block:.9rem;max-height:none;font-size:.94rem;line-height:1.45}
@@ -265,7 +266,7 @@ h2{font-size:clamp(2.2rem,4.2vw,3.6rem);font-weight:200;line-height:1.04;letter-
   .screen{--step:14px;--back:18px}
   .hero .screen img{height:calc(var(--room)*.82)}
   .hero .screen+.screen{--back:4px;margin-left:-3%;translate:0 3%}
-  .screen.broad{flex:1 1 20rem}
+  .screen.broad,.hero .screen.broad{flex:1 1 20rem}
   .big .card{flex-basis:16rem}
   .know .card{padding-inline:1.1rem .9rem}
   .cinema,.game{flex:0 1 46rem}

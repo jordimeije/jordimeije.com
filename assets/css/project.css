@@ -33,6 +33,10 @@ a:focus-visible,button:focus-visible,input:focus-visible,video:focus-visible{out
 .phones img:first-child{translate:0 14%}
 .phones img{margin-bottom:-12%;box-shadow:0 24px 60px rgb(0 0 0/.28)}
 
+/* een liggend beeld naast de titel, in plaats van twee telefoons */
+.wide{align-self:center;padding-bottom:clamp(36px,6vw,88px)}
+.wide img{width:100%;border-radius:clamp(12px,1.6vw,22px);box-shadow:0 24px 60px rgb(0 0 0/.35)}
+
 .row .in{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(24px,4vw,56px);align-items:center;padding-block:clamp(48px,7vw,104px)}
 .row .shot{grid-column:1/6;max-width:380px;justify-self:center}
 .row .txt{grid-column:6/13;max-width:34rem}

@@ -189,6 +189,37 @@ function pokeApp(g) {
   [0, 1, 2, 3, 4].forEach((i) => { g.fillStyle = i < 2 ? dark : 'rgba(20,21,30,.30)'; g.beginPath(); g.arc(C - 144 + i * 72, 856, 20, 0, TAU); g.fill(); });
 }
 
+// Een cassette: links staat het beeld nog vol strepen en ruis, rechts is het weer rustig.
+function vhs(g) {
+  const dark = '#241c1e', stripes = ['#e4572e', '#f3a712', '#2a9d8f', '#2f6690', '#7b2d5b'];
+  stripes.forEach((k, i) => {
+    g.fillStyle = k;
+    g.fillRect(C, 176 + i * 34, C, 34);                            // rechts: strakke banen
+    for (let x = 0, n = 0; x < C; x += 32, n++) {                  // links: dezelfde banen, verschoven en met gaten
+      const r = Math.abs(Math.sin(n * 12.9 + i * 78.2) * 43758.5) % 1;
+      if (r > 0.10) g.fillRect(x, 176 + i * 34 + (r - 0.5) * 26 * (1 - x / 620), 32, 34 * (0.55 + 0.45 * r));
+    }
+  });
+  g.save();
+  g.translate(C, 630); g.rotate(-0.05); g.scale(0.88, 0.88);
+  g.shadowColor = 'rgba(40,20,10,.35)'; g.shadowBlur = 46; g.shadowOffsetY = 20;
+  g.fillStyle = dark; g.beginPath(); g.roundRect(-410, -230, 820, 460, 34); g.fill();
+  g.shadowColor = 'transparent';
+  g.fillStyle = '#fffaf0'; g.beginPath(); g.roundRect(-340, -186, 680, 112, 14); g.fill();
+  g.fillStyle = '#e4572e'; g.fillRect(-340, -100, 680, 14);
+  g.fillStyle = '#c9b9a4'; g.beginPath(); g.roundRect(-300, -156, 380, 20, 10); g.fill();
+  g.fillStyle = '#0f0b0c'; g.beginPath(); g.roundRect(-340, -40, 680, 214, 22); g.fill();
+  for (const [x, tape] of [[-196, 98], [196, 62]]) {
+    g.fillStyle = '#6b3a24'; g.beginPath(); g.arc(x, 67, tape, 0, TAU); g.fill();
+    g.fillStyle = '#fffaf0'; g.beginPath(); g.arc(x, 67, 46, 0, TAU); g.fill();
+    g.fillStyle = '#0f0b0c'; g.beginPath(); g.arc(x, 67, 25, 0, TAU); g.fill();
+    for (let i = 0; i < 6; i++) { const a = i * TAU / 6 + 0.3; g.fillRect(x + Math.cos(a) * 34 - 7, 67 + Math.sin(a) * 34 - 7, 14, 14); }
+  }
+  g.fillStyle = '#ffffff';                                         // een driehoek: afspelen maar
+  g.beginPath(); g.moveTo(-26, 28); g.lineTo(42, 67); g.lineTo(-26, 106); g.closePath(); g.fill();
+  g.restore();
+}
+
 const books = [
   { name: ['Pi', 'Trainer'], paint: piTrainer, bg: '#1c43c4', ink: '#ffffff', mark: '#ffc93c' },
   { name: ['Scroll', 'Patrol'], paint: scrollPatrol, bg: '#0a4fb3', ink: '#ffffff', mark: '#ffc425' },
@@ -198,6 +229,7 @@ const books = [
   { name: ['flowkip'], paint: flowkip, bg: '#00606c', ink: '#ffffff', mark: '#ffb84d' },
   { name: ['in2docs'], paint: in2docs, bg: '#8a05ff', ink: '#ffffff', mark: '#e3c8ff' },
   { name: ['poke-app'], paint: pokeApp, bg: '#ff684c', ink: '#14151e', mark: '#14151e' },
+  { name: ['VHS', 'Restauratie'], paint: vhs, bg: '#f4e3c3', ink: '#241c1e', mark: '#d2451e' },
 ];
 export const BOOKS = books.length;
 export const SPINES = 4;             // zoveel ruggen naast elkaar op één laag; meer wordt onscherp

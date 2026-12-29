@@ -19,6 +19,7 @@ const books = [
   { id: 'flowkip', side: 1, z: 0.36, row: 1, tint: [0.0, 0.20, 0.25], color: '#2bb8c4', world: 5, ink: [0.0, 0.075, 0.095], mark: [1.0, 0.488, 0.072] },
   { id: 'in2docs', side: -1, z: 1.75, row: -1, tint: [0.26, 0.004, 1.0], color: '#a64dff', world: 6, ink: [0.095, 0.004, 0.36], mark: [0.76, 0.58, 1.0] },
   { id: 'poke-app', side: -1, z: -1.7, row: -1, tint: [1.0, 0.139, 0.07], color: '#ff684c', world: 7, ink: [0.045, 0.020, 0.050], mark: [1.0, 0.139, 0.07] },
+  { id: 'vhs-restauratie', side: 1, z: 1.3, row: -1, tint: [0.90, 0.76, 0.54], color: '#ffe2ad', world: 8, ink: [0.110, 0.036, 0.016], mark: [1.0, 0.50, 0.12] },
 ];
 // Brein-CV is geen boek: het ligt achter een hele kast. z = 0 is recht naast je.
 const gap = { id: 'brein-cv', side: -1, z: 0, row: 0, color: '#36e0d0', size: 0.03 };

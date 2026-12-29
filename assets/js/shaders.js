@@ -786,7 +786,7 @@ uniform float uTan;
 uniform float uTime;
 uniform float uFade;
 uniform vec2 uJitter;
-uniform int uKind;             // 0 cijfers, 1 klok, 2 streepjescode, 3 kruiswoord, 4 canvas, 5 planning, 6 papier, 7 schermpjes
+uniform int uKind;             // 0 cijfers, 1 klok, 2 streepjescode, 3 kruiswoord, 4 canvas, 5 planning, 6 papier, 7 schermpjes, 8 videoband
 uniform vec3 uInk;
 uniform vec3 uMark;
 uniform float uLoud;           // 1 onderweg, lager als je leest: dan houdt de achtergrond zich rustig
@@ -944,6 +944,30 @@ void main() {
     e = mix(e, vec3(1.0), (1.0 - smoothstep(-aa, aa, tri)) * (0.25 + 0.75 * now_));
     e *= in_;
     e += uMark * now_ * exp(-abs(edge) * 16.0) * 1.1;
+    col = mix(col, e, exp(-t * 0.105) * step(p.z, 0.0));
+  } else if (uKind == 8) {                   // een koker van lopende videoband; een lichtring strijkt de ruis eruit
+    const float R = 3.6, AROUND = 36.0;
+    float a = dot(v.xy, v.xy), b = dot(o.xy, v.xy), c = dot(o.xy, o.xy) - R * R;
+    float t = (-b + sqrt(max(b * b - a * c, 0.0))) / max(a, 1e-6);
+    FAR_AWAY(t);
+    vec3 p = o + v * t;
+    float an = fract(atan(p.x, p.y) / TAU + 0.5), u = p.z / 1.7 + an * 2.0, k = floor(u), f = fract(u), w = px * t / max(sqrt(a), 0.15);
+    float two = mod(k, 2.0), along = (an - (k - two) * 0.5) * AROUND + uTime * (two < 0.5 ? 0.9 : -0.7);        // twee banden om elkaar heen; along loopt door over de naad
+    float aa = w / 1.7 + 0.004, tape = smoothstep(0.05 - aa, 0.05 + aa, f) * (1.0 - smoothstep(0.95 - aa, 0.95 + aa, f));
+    float now_ = -mod(uTime * 2.2, 26.0) + floor(o.z / 26.0) * 26.0 + 13.0, past = mod(p.z - now_ + 13.0, 26.0) - 13.0;
+    float clean = smoothstep(-0.25, 0.25, past);                                               // achter de ring is het beeld schoon
+    float still = smoothstep(0.03, 0.14, w), snow = mix(hash(vec3(floor(along * 26.0), floor(f * 44.0), floor(uTime * 14.0))), 0.5, still);
+    float tear = (hash(vec3(floor(f * 22.0), k, floor(uTime * 9.0))) - 0.5) * 0.9 * (1.0 - clean);
+    float slant = along + f * 1.6 + tear, id = floor(slant), q = fract(slant), h = hash(vec3(id, two, 5.0));
+    vec3 hue = h < 0.2 ? vec3(0.78, 0.095, 0.027) : h < 0.4 ? vec3(0.90, 0.39, 0.006) : h < 0.6 ? vec3(0.023, 0.34, 0.28) : h < 0.8 ? vec3(0.028, 0.133, 0.28) : vec3(0.20, 0.026, 0.105);
+    float ab = w * AROUND / (TAU * R) + 0.02, bar = smoothstep(0.06 - ab, 0.06 + ab, q) * (1.0 - smoothstep(0.94 - ab, 0.94 + ab, q));
+    float picture = smoothstep(0.17 - aa, 0.17 + aa, f) * (1.0 - smoothstep(0.83 - aa, 0.83 + aa, f));
+    float shine = pow(0.5 + 0.5 * cos(TAU * (an * 3.0 + p.z * 0.05)), 14.0);
+    vec3 e = vec3(0.060, 0.022, 0.012) * (0.7 + 0.5 * f) + vec3(0.55, 0.34, 0.22) * shine * 0.16;
+    vec3 good = hue * (0.34 + 0.30 * smoothstep(0.17, 0.83, f)) * bar, bad = mix(vec3(dot(good, vec3(0.4))), good, 0.55) * 0.6 + vec3(0.30, 0.27, 0.32) * snow * snow * 0.75;
+    e = mix(e, mix(bad, good + vec3(0.5) * shine * 0.12, clean), picture);
+    e += uMark * exp(-abs(past) * 7.0) * (0.35 + 0.9 * picture);
+    e = mix(uInk * 0.12, e, tape);
     col = mix(col, e, exp(-t * 0.105) * step(p.z, 0.0));
   } else {
     vec2 box = uKind == 3 ? vec2(3.6, 2.8) : vec2(3.6, 2.5);

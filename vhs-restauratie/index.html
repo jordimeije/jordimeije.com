@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>VHS Restauratie – Jordi van Netten</title>
+<meta name="description" content="Windows app that records old VHS tapes, removes noise, colour stripes and the blinking clock, and lets you compare before and after.">
+<link rel="canonical" href="https://www.jordimeije.com/vhs-restauratie/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.jordimeije.com/vhs-restauratie/">
+<meta property="og:title" content="VHS Restauratie">
+<meta property="og:description" content="Windows app that records old VHS tapes, removes noise, colour stripes and the blinking clock, and lets you compare before and after.">
+<meta property="og:image" content="https://www.jordimeije.com/assets/img/share.jpg">
+<meta name="theme-color" content="#2b1710">
+<link rel="icon" href="/assets/img/vhs-restauratie/icon.png">
+<link rel="preload" href="/assets/fonts/lexend.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/project.css">
+</head>
+<body style="--field:#2b1710;--on:#fff;--mark:#ffc46b;--tint:#fbf3e4;--nfield:#050b1a;--non:#fff;--dot:#d2451e">
+<header class="field"><div class="in top">
+  <a href="/#vhs-restauratie">← Back to all projects</a>
+  <nav aria-label="Other projects"><a href="/pi-trainer/">Pi Trainer</a><a href="/scroll-patrol/">Scroll Patrol</a><a href="/supermarkt-scan/">Supermarkt Scan</a><a href="/puzzel-samen/">Puzzel Samen</a><a href="/in2canvas/">in2canvas</a><a href="/flowkip/">flowkip</a><a href="/in2docs/">in2docs</a><a href="/poke-app/">poke-app</a><a href="/brein-cv/">Brein-CV</a></nav>
+</div></header>
+<main>
+<section class="hero field"><div class="in">
+  <div class="say">
+    <h1>VHS Restauratie</h1>
+    <p class="lead">Old tapes get worse every year. This app records them, cleans up the picture and the sound, and shows you the difference right away.</p>
+    <p class="state">Windows app in Dutch, for my own tapes. Not available to download.</p>
+  </div>
+  <div class="wide"><img src="/assets/img/vhs-restauratie/before-after.webp" width="1200" height="900" alt="A beach with a sandcastle. On the left the worn tape with noise, colour stripes and a clock, on the right the restored picture."></div>
+</div></section>
+<section class="row big"><div class="in">
+  <figure class="shot"><img src="/assets/img/vhs-restauratie/compare.webp" width="1366" height="900" alt="The player with a line down the middle: the original tape on the left, the restored picture on the right." loading="lazy"></figure>
+  <div class="txt"><h2>See what a filter does</h2><p>Drag the line across the picture, or put both versions side by side. The player works out the filters while the tape plays.</p><ul><li>Less noise and fewer colour stripes</li><li>Calmer picture when the camera shakes</li><li>No more blinking clock, and less hum</li></ul></div>
+</div></section>
+<section class="row big tint"><div class="in">
+  <figure class="shot"><img src="/assets/img/vhs-restauratie/record.webp" width="1366" height="900" alt="The Record tab during a recording, with the picture of the tape and the sound level." loading="lazy"></figure>
+  <div class="txt"><h2>Press play, then record</h2><p>The app records straight from the video recorder, at 50 frames per second. It stops by itself when the tape is over.</p><p>Blue screens and empty parts are cut from the copies. The original always stays as it is.</p></div>
+</div></section>
+<section class="row big"><div class="in">
+  <figure class="shot"><img src="/assets/img/vhs-restauratie/areas.webp" width="1366" height="900" alt="Two parts of the tape marked on the timeline, one of them with a box around the sky." loading="lazy"></figure>
+  <div class="txt"><h2>Not every scene is the same</h2><p>A filter that helps one scene can hurt the next. Mark a part of the tape, or draw a box in the picture, and choose the filters for just that part.</p></div>
+</div></section>
+<section class="film field"><div class="in">
+  <h2>See it in 28 seconds</h2>
+  <video controls playsinline preload="none" poster="/assets/video/vhs-restauratie.webp" src="/assets/video/vhs-restauratie.mp4" width="1280" height="720" aria-label="Promo video of VHS Restauratie"></video>
+  <p class="note">The beach is drawn by a computer and made to look like a worn tape. The app did the restoring. Its text is translated here.</p>
+</div></section>
+<section class="know"><div class="in">
+  <div><h3>How it is made</h3><p>Written in Python, with FFmpeg and OpenCV. Everything happens on your own computer.</p></div>
+  <div><h3>Full HD with AI</h3><p>An AI model can make an extra copy in Full HD. It adds details that are not on the tape, so the normal copy stays too.</p></div>
+  <div><h3>Made for my own tapes</h3><p>The app is built for European (PAL) tapes, one video recorder and one USB grabber.</p></div>
+</div></section>
+</main>
+<a class="next" href="/brein-cv/"><span class="in"><span>Next project<b>Brein-CV</b></span><img src="/assets/img/brein-cv/icon.png" width="192" height="192" alt=""></span></a>
+<footer><div class="in"><span>Jordi van Netten</span><a href="/contact/">Contact</a></div></footer>
+</body>
+</html>

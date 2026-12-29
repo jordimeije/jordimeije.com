@@ -18,7 +18,7 @@ const SONG = [
 ];
 const FIGURE = [0, 2, 3, 1, 3, 2, 0, 1, 3, 2, 1, 2];
 const PI = '31415926535897932384626433832795028841971693993751058209749445923078164062862089986280348253421170679';
-const CHIMES = [66, 69, 71, 74, 76, 62, 73, 81, 78];  // elk project zijn eigen klok, Brein-CV als laatste
+const CHIMES = [66, 69, 71, 74, 76, 62, 73, 81, 64, 78];  // elk project zijn eigen klok, Brein-CV als laatste
 
 export function createSound(ctx) {
   const now = () => ctx.currentTime;
@@ -73,6 +73,7 @@ export function createSound(ctx) {
     'flowkip': { pad: 0.8, bass: 1, arp: 0.6, high: 0, tune: 0.6, tick: 1, own: 1 },
     'in2docs': { pad: 1, bass: 0.7, arp: 0.3, high: 0.5, tune: 0.7, tick: 0, own: 1 },
     'poke-app': { pad: 0.6, bass: 0.9, arp: 1, high: 0.5, tune: 0.8, tick: 0.5, own: 1 },
+    'vhs-restauratie': { pad: 1, bass: 0.8, arp: 0.4, high: 0.3, tune: 0.9, tick: 0, own: 1 },
     hush: { pad: 0.12, bass: 0, arp: 0, high: 0, tune: 0, tick: 0 },
   };
   let mood = '';
@@ -134,6 +135,9 @@ export function createSound(ctx) {
       if (i % 6 !== 5) for (const d of [0, 0.5]) if (Math.random() < 0.62) click(layer.own, at + d * EIGHTH + Math.random() * 0.03, 0.07 + Math.random() * 0.06);
     } else if (mood === 'poke-app') {              // een vrolijk deuntje dat meehuppelt
       if ([0, 2, 3, 6, 8, 9, 11].includes(i)) tone(layer.own, organ, chord.tones[[0, 2, 3, 1, 2, 3, 2][[0, 2, 3, 6, 8, 9, 11].indexOf(i)]] + 12, at, EIGHTH * 0.45, 0.045, 0.006, 0.4, i % 2 ? 0.4 : -0.4);
+    } else if (mood === 'vhs-restauratie') {       // de band loopt, met een toon die een beetje zweeft
+      if (i % 3 === 0) burst(layer.own, at, EIGHTH * 2.4, 'bandpass', 420, 520, 0.05, 1.4, 0.12);
+      if ([0, 4, 7, 10].includes(i)) { const m = chord.tones[[3, 2, 1, 2][[0, 4, 7, 10].indexOf(i)]] + 12; tone(layer.own, soft, m - 0.09, at, EIGHTH * 1.6, 0.034, 0.05, 1.3, -0.3); tone(layer.own, soft, m + 0.09, at + 0.02, EIGHTH * 1.6, 0.034, 0.05, 1.3, 0.3); }
     }
   }
   // Plant de noten vooruit tot aan het opgegeven moment.
@@ -298,6 +302,7 @@ export function createSound(ctx) {
     else if (id === 'flowkip') [74, 81].forEach((m, i) => bell(m, t + 0.28 + i * 0.12, 0.030));
     else if (id === 'in2docs') [0, 0.07, 0.13, 0.22].forEach((d) => click(fx, t + 0.24 + d, 0.16));
     else if (id === 'poke-app') [78, 83, 86].forEach((m, i) => tone(fx, organ, m, t + 0.24 + i * 0.07, 0.05, 0.05, 0.005, 0.3));
+    else if (id === 'vhs-restauratie') { thump(fx, t + 0.22, 170, 80, 0.10, 0.30); click(fx, t + 0.26, 0.30); burst(fx, t + 0.32, 0.55, 'bandpass', 500, 1500, 0.10, 3, 0.10); }
   }
   const digit = (d) => bell(71 + [0, 2, 3, 5, 7, 8, 10, 12, 14, 15][d], now(), 0.075);
   const wrong = () => { thump(fx, now(), 150, 70, 0.4, 0.5); tone(fx, organ, 46, now(), 0.25, 0.10, 0.01, 0.3); };
