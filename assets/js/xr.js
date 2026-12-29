@@ -304,7 +304,7 @@ export async function createVR({ journey, sound, ended }) {
     return items.map((i) => { const turn = Math.atan((x + i.w / 2) / far); x += i.w + space; return spot(i, { far: Math.hypot(far, x - space - i.w / 2), turn, up, tilt: true }); });
   }
   const menus = {
-    hole: () => [spot(card([['h1', 'Jordi van Netten'], ['lead', 'I make Android apps and websites.']], { look: 'plain', color: '#fff4e6', align: 'center', width: 1.3 }), { far: 2.2, up: 1.0 }),
+    hole: () => [spot(card([['h1', 'Jordi van Netten'], ['lead', 'I make games, apps and websites.']], { look: 'plain', color: '#fff4e6', align: 'center', width: 1.3 }), { far: 2.2, up: 1.0 }),
       ...row([['Fall into the black hole', fall, true]], { far: 1.7, up: -0.62 })],
     look: () => [...(hinted ? [] : [spot(card([['small', pointing() ? 'Point at a book and pull the trigger to fall into it. Turn with the thumbstick.' : 'Look at a book for a moment to fall into it.']], { look: 'plain', color: '#fff4e6', align: 'center', width: 0.86 }), { far: 1.4, up: -0.36, hint: true })]),
       ...row([['Contact', () => blink(contact)], ['Leave VR', () => session.end()]])],
