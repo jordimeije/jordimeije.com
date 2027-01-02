@@ -38,6 +38,8 @@ python -m http.server 8000
 5. Geef het boek in `assets/js/sound.js` een eigen klank in `MIX` en een toon in `CHIMES`, in dezelfde volgorde als de boeken. Brein-CV blijft de laatste.
 6. Zet het project ook in het menu van de andere projectpagina's en laat "Next project" kloppen.
 
+Happy Doomsday staat alleen in 2D: stap 4 en 5 (een boek in de 3D-kast) zijn daar nog niet gedaan.
+
 De ruggen staan met vier tegelijk op één laag van het plaatje voor de grafische kaart (`SPINES` in `art.js`). Bij meer boeken komt er vanzelf een laag bij.
 
 ## VR
