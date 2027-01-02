@@ -220,6 +220,22 @@ function vhs(g) {
   g.restore();
 }
 
+// De weekring uit de app: zeven dagen om een zon, en het licht staat op zondag.
+function happyDoomsday(g) {
+  const sun = '#ffa63d', ray = (i, from, to, w, k) => { g.save(); g.translate(C, C); g.rotate(i * TAU / 7); g.fillStyle = k; g.beginPath(); g.roundRect(-w / 2, -to, w, to - from, w * 0.28); g.fill(); g.restore(); };
+  g.save(); g.translate(C, C - 34); g.scale(0.8, 0.8); g.translate(-C, -C);          // zo valt de ring binnen het blad en blijft er plaats voor de naam
+  for (let i = 0; i < 7; i++) ray(i, 84, 158, 44, '#a77cc0');
+  ray(0, 84, 176, 50, sun);
+  g.fillStyle = '#fff'; g.beginPath(); g.arc(C, C, 50, 0, TAU); g.fill();
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `600 84px ${FONT}`;
+  ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].forEach((d, i) => {
+    const x = C + Math.sin(i * TAU / 7) * 372, y = C - Math.cos(i * TAU / 7) * 372;
+    g.fillStyle = i ? '#35124a' : sun; g.beginPath(); g.roundRect(x - 118, y - 74, 236, 148, 42); g.fill();
+    g.fillStyle = i ? '#fff' : '#24132f'; g.fillText(d, x, y + 5);
+  });
+  g.restore();
+}
+
 const books = [
   { name: ['Pi', 'Trainer'], paint: piTrainer, bg: '#1c43c4', ink: '#ffffff', mark: '#ffc93c' },
   { name: ['Scroll', 'Patrol'], paint: scrollPatrol, bg: '#0a4fb3', ink: '#ffffff', mark: '#ffc425' },
@@ -230,6 +246,7 @@ const books = [
   { name: ['in2docs'], paint: in2docs, bg: '#8a05ff', ink: '#ffffff', mark: '#e3c8ff' },
   { name: ['poke-app'], paint: pokeApp, bg: '#ff684c', ink: '#14151e', mark: '#14151e' },
   { name: ['VHS', 'Restauratie'], paint: vhs, bg: '#f4e3c3', ink: '#241c1e', mark: '#d2451e' },
+  { name: ['Happy', 'Doomsday'], paint: happyDoomsday, bg: '#5b2377', ink: '#ffffff', mark: '#ffa63d' },
 ];
 export const BOOKS = books.length;
 export const SPINES = 4;             // zoveel ruggen naast elkaar op één laag; meer wordt onscherp
@@ -262,7 +279,10 @@ const cover = (b, i) => sheet((g) => {
   b.paint(g);
   g.restore();
   g.fillStyle = b.ink;
-  g.font = `600 ${Math.max(...b.name.map((n) => n.length)) > 8 ? 106 : 128}px ${FONT}`;
+  const size = Math.max(...b.name.map((n) => n.length)) > 8 ? 106 : 128;
+  g.font = `600 ${size}px ${FONT}`;
+  const long = Math.max(...b.name.map((n) => g.measureText(n).width)), room = W - 2 * 62;
+  if (long > room) g.font = `600 ${Math.floor(size * room / long)}px ${FONT}`;     // een lange naam blijft binnen het blad
   b.name.forEach((n, k) => g.fillText(n, 62, H - 70 - (b.name.length - 1 - k) * 122));
 });
 

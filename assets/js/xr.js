@@ -100,7 +100,7 @@ export async function createVR({ journey, sound, ended }) {
   const prog = { hole: program(forVR(HOLE)), tess: program(forVR(TESSERACT)), world: program(forVR(WORLD)), blend: program(forVR(BLEND)), out: program(forVR(OUT)), plate: program(PLATE, plateVert), down: program(DOWN), up: program(UP) };
   await done(Object.values(prog));
   const sharp = gl.getExtension('EXT_texture_filter_anisotropic');
-  const names = [...books, gap].map((f) => document.querySelector(`#${f.id} h2`).textContent);
+  const names = [...books, gap].map((f) => document.querySelector(`#${f.id} h3`).textContent);
 
   // ================================================================ tekenen
   let eyes = [], level = 0, count = 0;

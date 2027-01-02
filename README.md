@@ -20,6 +20,7 @@ Je begint op een zwart scherm met in het midden een zwart gat: dat is de knop **
 | VR-bril (WebXR): de hele reis, aanwijzen en het tempo | `assets/js/xr.js` |
 | Kaarten en knoppen in VR, getekend uit dezelfde HTML | `assets/js/xr-pages.js` |
 | Projectpagina's | `<project>/index.html`, `assets/css/project.css` |
+| Spelletjes op de pagina's van Pi Trainer en Happy Doomsday, ook in het boek in 3D | `assets/js/pi.js`, `assets/js/days.js` |
 | Demo van Brein-CV | `brein-cv/demo/`, een kopie van de repo BrainCV met voorbeeldinhoud |
 | Geluid van Brein-CV | `brein-cv/demo/js/geluid.js`; per onderwerp te kiezen met `klank` in `data.js` |
 
@@ -32,13 +33,11 @@ python -m http.server 8000
 ## Een project toevoegen
 
 1. Kopieer een map zoals `pi-trainer/` en pas tekst, beelden en de kleuren op `<body>` aan.
-2. Kopieer in `index.html` een `<article class="work">` en voeg het project toe aan het menu. De 3D-versie neemt de tekst hieruit over.
-3. Zet een staande omslag (512 × 768) in `assets/img/books/`.
+2. Kopieer in `index.html` een `<article class="work">` op de plank waar het project hoort: Android apps, Websites and web apps, of For my own use. Houd de tekst op één korte zin; de rest staat op de projectpagina. De 3D-versie neemt de naam (`h3`) hieruit over. Een nieuwe plank is een `<section class="shelf">` met een regel in het menu.
+3. Zet een staande omslag (512 × 768) in `assets/img/books/`. Dat is het plaatje dat `covers()` in `art.js` tekent, verkleind.
 4. Voeg in `assets/js/art.js` een boek toe aan `books`, en op dezelfde plek in de rij een regel aan `books` in `assets/js/journey.js`. Daar kies je ook de wand, de plank en de wereld in het boek (`world`, zie `WORLD` in `shaders.js`). De plek op de plank is `z`: blijf uit de buurt van de staander (|z| tussen 0,62 en 0,84) en van de andere boeken op die plank.
 5. Geef het boek in `assets/js/sound.js` een eigen klank in `MIX` en een toon in `CHIMES`, in dezelfde volgorde als de boeken. Brein-CV blijft de laatste.
 6. Zet het project ook in het menu van de andere projectpagina's en laat "Next project" kloppen.
-
-Happy Doomsday staat alleen in 2D: stap 4 en 5 (een boek in de 3D-kast) zijn daar nog niet gedaan.
 
 De ruggen staan met vier tegelijk op één laag van het plaatje voor de grafische kaart (`SPINES` in `art.js`). Bij meer boeken komt er vanzelf een laag bij.
 
@@ -49,6 +48,7 @@ Ziet de browser een VR-bril (bijvoorbeeld de browser van een Meta Quest), dan ve
 - WebXR werkt alleen via `https` of `localhost`.
 - Aanwijzen gaat met een controller of je hand. Zonder controllers kies je door even naar iets te blijven kijken. De duimstick draait je 30 graden, of slaat in een boek een bladzijde om; de knijpknop sluit het boek.
 - Gewone HTML is in de bril niet te zien. De teksten, beelden en video's komen uit dezelfde projectpagina's en worden op kaarten getekend. Links tonen alleen het adres, en het contactformulier staat buiten VR.
+- Het spelletje van Happy Doomsday zit niet in de bril: die bladzijde slaat VR over.
 - Het echte Brein-CV is een aparte pagina en kan niet mee in de bril. Daar zie je het brein uit `brain-map.js`, met de onderwerpen uit `brein-cv/demo/js/data.js`.
 - Haalt de bril het tempo niet, dan gaat de scherpte vanzelf omlaag (`QUALITY` in `xr.js`). Tekst en knoppen blijven altijd scherp.
 - De shaders zijn dezelfde; wat alleen voor VR geldt, staat achter `#ifdef VR`.

@@ -786,7 +786,7 @@ uniform float uTan;
 uniform float uTime;
 uniform float uFade;
 uniform vec2 uJitter;
-uniform int uKind;             // 0 cijfers, 1 klok, 2 streepjescode, 3 kruiswoord, 4 canvas, 5 planning, 6 papier, 7 schermpjes, 8 videoband
+uniform int uKind;             // 0 cijfers, 1 klok, 2 streepjescode, 3 kruiswoord, 4 canvas, 5 planning, 6 papier, 7 schermpjes, 8 videoband, 9 weekdagen
 uniform vec3 uInk;
 uniform vec3 uMark;
 uniform float uLoud;           // 1 onderweg, lager als je leest: dan houdt de achtergrond zich rustig
@@ -969,6 +969,27 @@ void main() {
     e += uMark * exp(-abs(past) * 7.0) * (0.35 + 0.9 * picture);
     e = mix(uInk * 0.12, e, tape);
     col = mix(col, e, exp(-t * 0.105) * step(p.z, 0.0));
+  } else if (uKind == 9) {                   // een koker van weekringen: zeven toetsen om je heen, en op elke ring licht een dag op
+    const float R = 3.6, N = 7.0, LONG = 1.9;
+    float a = dot(v.xy, v.xy), b = dot(o.xy, v.xy), c = dot(o.xy, o.xy) - R * R;
+    float t = (-b + sqrt(max(b * b - a * c, 0.0))) / max(a, 1e-6);
+    FAR_AWAY(t);
+    vec3 p = o + v * t;
+    float ring = floor(p.z / LONG), an = fract(atan(p.x, p.y) / TAU + ring * 0.5 / N + uTime * 0.005 * (mod(ring, 2.0) < 0.5 ? 1.0 : -1.0)) * N;
+    float day = floor(an), w = px * t / max(sqrt(a), 0.15), aa = w + 0.005;
+    vec2 size = vec2(TAU * R / N, LONG), m = (vec2(fract(an), fract(p.z / LONG)) - 0.5) * size, d = abs(m) - size * 0.5 + 0.44;
+    float edge = length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - 0.26, key = 1.0 - smoothstep(-aa, aa, edge);
+    float beat = uTime * 0.22 + hash(vec3(ring, 2.0, 7.0)) * 9.0, age = fract(beat), chosen = floor(hash(vec3(ring, floor(beat), 4.0)) * 6.999);
+    float on = (1.0 - step(0.5, abs(day - chosen))) * smoothstep(0.0, 0.05, age) * smoothstep(1.0, 0.86, age);
+    float sign_ = day < 0.5 || day > 5.5 ? 28.0 : day < 1.5 ? 22.0 : day < 2.5 ? 29.0 : day < 3.5 ? 32.0 : day < 4.5 ? 29.0 : 15.0;      // S M T W T F S
+    float letter = glyph(vec2(0.5 - m.x / 1.15, 0.5 - m.y / 1.15), sign_, w / 1.15);
+    vec3 e = mix(vec3(0.085, 0.018, 0.155), uMark * 0.80, on);
+    e = mix(e, mix(vec3(0.72, 0.62, 0.82), vec3(0.020, 0.006, 0.030), on), letter) * key;
+    e += uMark * on * exp(-abs(edge) * 9.0) * 0.55 + vec3(0.30, 0.10, 0.50) * exp(-abs(edge) * 40.0) * 0.25;
+    col = mix(col, e, exp(-t * 0.105) * step(p.z, 0.0));
+    float off = length(v.xy), turn = atan(v.x, v.y) / TAU * 7.0 + uTime * 0.12;                // in de verte de zon uit het beeldmerk
+    float rays = (1.0 - smoothstep(0.20, 0.24, abs(fract(turn + 0.5) - 0.5))) * smoothstep(0.050, 0.055, off) * (1.0 - smoothstep(0.100, 0.106, off));
+    col += (uMark * rays * 0.8 + vec3(1.0, 0.95, 0.9) * (1.0 - smoothstep(0.026, 0.030, off))) * step(v.z, 0.0);
   } else {
     vec2 box = uKind == 3 ? vec2(3.6, 2.8) : vec2(3.6, 2.5);
     vec2 tt = (sign(v.xy) * box - o.xy) / (abs(v.xy) + 1e-5) * sign(v.xy + 1e-9);

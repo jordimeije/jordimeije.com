@@ -15,6 +15,7 @@
 <link rel="icon" href="/assets/img/happy-doomsday/icon.png">
 <link rel="preload" href="/assets/fonts/lexend.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/css/project.css">
+<script type="module">import { playDays } from '/assets/js/days.js'; playDays(document);</script>
 <style>
 .days{display:flex;flex-wrap:wrap;gap:.6rem}
 .days button{min-width:72px;min-height:56px;padding:0 1rem;border:0;border-radius:16px;background:#35124a;color:#fff;font:600 1.15rem Lexend,system-ui,sans-serif;cursor:pointer}
@@ -24,9 +25,9 @@
 .try .ask{font-size:clamp(1.6rem,4vw,2.8rem);font-weight:600;letter-spacing:-.02em;line-height:1.2}
 </style>
 </head>
-<body style="--field:#5b2377;--on:#fff;--mark:#ffa63d;--onmark:#24132f;--tint:#f5f0f8;--nfield:#1c43c4;--non:#fff">
+<body style="--field:#5b2377;--on:#fff;--mark:#ffa63d;--onmark:#24132f;--tint:#f5f0f8;--nfield:#0a4fb3;--non:#fff">
 <header class="field"><div class="in top">
-  <a href="/">← Back to all projects</a>
+  <a href="/#happy-doomsday">← Back to all projects</a>
   <nav aria-label="Other projects"><a href="/pi-trainer/">Pi Trainer</a><a href="/scroll-patrol/">Scroll Patrol</a><a href="/supermarkt-scan/">Supermarkt Scan</a><a href="/puzzel-samen/">Puzzel Samen</a><a href="/in2canvas/">in2canvas</a><a href="/flowkip/">flowkip</a><a href="/in2docs/">in2docs</a><a href="/poke-app/">poke-app</a><a href="/vhs-restauratie/">VHS Restauratie</a><a href="/brein-cv/">Brein-CV</a></nav>
 </div></header>
 <main>
@@ -34,6 +35,7 @@
   <div class="say">
     <h1>Happy Doomsday</h1>
     <p class="lead">Learn to work out the weekday of any date in your head. It takes one fact per year, one date per month and some counting.</p>
+    <p class="state">Android app, on Google Play.</p>
     <p class="go"><a class="btn" href="https://play.google.com/store/apps/details?id=com.tinycorp.doomsday">Get it on Google Play</a></p>
   </div>
   <!-- De beelden maakt play/hulpmiddelen/winkelbeelden.py met --site; controleer bij echte opnames of de alt-teksten nog kloppen. -->
@@ -63,6 +65,11 @@
   <figure class="shot"><img src="/assets/img/happy-doomsday/world.webp" width="640" height="1319" alt="World leaderboard for the 2-minute challenge." loading="lazy"></figure>
   <div class="txt"><h2>Compare your score with friends and the world</h2><p>Joining the leaderboards is optional and needs an account, the same one as in <a href="/pi-trainer/">Pi Trainer</a>. The server picks the dates and works out the score itself.</p><p class="note">The players and scores in this picture are made up.</p></div>
 </div></section>
+<section class="film field"><div class="in">
+  <h2>See it in 28 seconds</h2>
+  <video controls playsinline preload="none" poster="/assets/video/happy-doomsday.webp" src="/assets/video/happy-doomsday.mp4" width="1280" height="720" aria-label="Promo video of Happy Doomsday"></video>
+  <p class="note">The players and scores in the video are made up.</p>
+</div></section>
 <section class="know"><div class="in">
   <div><h3>How it is made</h3><p>Built in Kotlin and Jetpack Compose. The online part runs on Cloudflare, with the database in the EU.</p></div>
   <div><h3>Languages</h3><p>English, Dutch, German, French, Spanish and Portuguese.</p></div>
@@ -71,32 +78,5 @@
 </main>
 <a class="next" href="/scroll-patrol/"><span class="in"><span>Next project<b>Scroll Patrol</b></span><img src="/assets/img/scroll-patrol/icon.png" width="192" height="192" alt=""></span></a>
 <footer><div class="in"><span>Jordi van Netten</span><a href="/contact/">Contact</a></div></footer>
-<script type="module">
-// Dezelfde datums als in de app (Stories in core/Model.kt)
-const ASK = ['1969-07-20', '1989-11-09', '1903-12-17', '1961-04-12', '1957-10-04', '2002-01-01', '2007-01-09', '1930-07-13', '1889-03-31'];
-const day = (iso, weekday) => new Date(iso).toLocaleDateString('en-US', { weekday, timeZone: 'UTC' });
-const [ask, days, told] = ['#ask', '#days', '#told'].map((s) => document.querySelector(s));
-let at = 0, done = false;
-const question = () => `What day was ${new Date(ASK[at]).toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'UTC' })}?`;
-for (let d = 0; d < 7; d++) {
-  const b = document.createElement('button');
-  b.type = 'button';
-  b.textContent = day(`2023-01-0${d + 1}`, 'short'); // 1 januari 2023 was een zondag
-  b.addEventListener('click', () => {
-    if (done) { // na een antwoord gaat elke toets door naar de volgende datum
-      at = (at + 1) % ASK.length; done = false; ask.textContent = question(); told.textContent = '';
-      for (const x of days.children) x.className = '';
-      return;
-    }
-    const right = new Date(ASK[at]).getUTCDay();
-    days.children[right].className = 'right';
-    if (d !== right) b.className = 'wrong';
-    told.textContent = `${d === right ? 'Right, it' : 'It'} was a ${day(ASK[at], 'long')}. Tap any day for the next date.`;
-    done = true;
-  });
-  days.append(b);
-}
-ask.textContent = question();
-</script>
 </body>
 </html>

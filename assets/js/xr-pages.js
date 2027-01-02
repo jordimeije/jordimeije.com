@@ -124,7 +124,7 @@ export function stations(doc) {
       const v = s.querySelector('video'), box = s.querySelector('.in'), note = box.querySelector('.note'), title = card([['h2', clean(box.querySelector('h2').textContent)]], { look: 'plain', color: '#fff', align: 'center', width: 1.3 });
       list.push([{ kind: 'card', ...title, turn: 0, far: 2.1, up: 0.62 }, { kind: 'video', src: v.getAttribute('src'), poster: v.getAttribute('poster'), w: 1.85, h: 1.85 * 9 / 16, round: 0.02, turn: 0, far: 2.1, up: 0 },
         ...(note ? [{ kind: 'card', ...card([['p', clean(note.textContent)]], { look: 'plain', color: '#fff', align: 'center', width: 1.7 }), turn: 0, far: 2.1, up: -0.62 }] : [])]);
-    } else if (is('try')) list.push([{ kind: 'pi', title: clean(s.querySelector('h2').textContent), text: clean(s.querySelector('label').textContent), accent, w: 1.0, h: 1.1, round: 0.02, turn: 0, far: 1.6, up: 0 }]);
+    } else if (is('try') && s.querySelector('#pi')) list.push([{ kind: 'pi', title: clean(s.querySelector('h2').textContent), text: clean(s.querySelector('label').textContent), accent, w: 1.0, h: 1.1, round: 0.02, turn: 0, far: 1.6, up: 0 }]);
     else if (is('know')) {
       const parts = [...s.querySelectorAll('.in > div')].map((d) => d.childNodes), high = Math.max(...parts.map((p) => paper(p, { width: 0.74 }).h));
       list.push(arc(parts.map((p) => paper(p, { width: 0.74, fixed: high })), { far: 1.85, space: 0.06 }));

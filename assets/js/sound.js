@@ -18,7 +18,7 @@ const SONG = [
 ];
 const FIGURE = [0, 2, 3, 1, 3, 2, 0, 1, 3, 2, 1, 2];
 const PI = '31415926535897932384626433832795028841971693993751058209749445923078164062862089986280348253421170679';
-const CHIMES = [66, 69, 71, 74, 76, 62, 73, 81, 64, 78];  // elk project zijn eigen klok, Brein-CV als laatste
+const CHIMES = [66, 69, 71, 74, 76, 62, 73, 81, 64, 79, 78];  // elk project zijn eigen klok, Brein-CV als laatste
 
 export function createSound(ctx) {
   const now = () => ctx.currentTime;
@@ -74,6 +74,7 @@ export function createSound(ctx) {
     'in2docs': { pad: 1, bass: 0.7, arp: 0.3, high: 0.5, tune: 0.7, tick: 0, own: 1 },
     'poke-app': { pad: 0.6, bass: 0.9, arp: 1, high: 0.5, tune: 0.8, tick: 0.5, own: 1 },
     'vhs-restauratie': { pad: 1, bass: 0.8, arp: 0.4, high: 0.3, tune: 0.9, tick: 0, own: 1 },
+    'happy-doomsday': { pad: 0.8, bass: 0.9, arp: 0.5, high: 0.3, tune: 0.5, tick: 0.3, own: 1 },
     hush: { pad: 0.12, bass: 0, arp: 0, high: 0, tune: 0, tick: 0 },
   };
   let mood = '';
@@ -138,6 +139,10 @@ export function createSound(ctx) {
     } else if (mood === 'vhs-restauratie') {       // de band loopt, met een toon die een beetje zweeft
       if (i % 3 === 0) burst(layer.own, at, EIGHTH * 2.4, 'bandpass', 420, 520, 0.05, 1.4, 0.12);
       if ([0, 4, 7, 10].includes(i)) { const m = chord.tones[[3, 2, 1, 2][[0, 4, 7, 10].indexOf(i)]] + 12; tone(layer.own, soft, m - 0.09, at, EIGHTH * 1.6, 0.034, 0.05, 1.3, -0.3); tone(layer.own, soft, m + 0.09, at + 0.02, EIGHTH * 1.6, 0.034, 0.05, 1.3, 0.3); }
+    } else if (mood === 'happy-doomsday') {        // de week loopt rond in zevenen, dwars door de maat; zondag klinkt als een klok
+      const d = n % 7;
+      tone(layer.own, soft, chord.tones[d % 4] + 12 + 12 * (d > 3), at, EIGHTH * 0.8, 0.045, 0.006, 0.9, Math.sin(d * 0.9) * 0.6);
+      if (d === 0) bell(chord.tones[0] + 12, at, 0.030, layer.own);
     }
   }
   // Plant de noten vooruit tot aan het opgegeven moment.
@@ -302,6 +307,7 @@ export function createSound(ctx) {
     else if (id === 'flowkip') [74, 81].forEach((m, i) => bell(m, t + 0.28 + i * 0.12, 0.030));
     else if (id === 'in2docs') [0, 0.07, 0.13, 0.22].forEach((d) => click(fx, t + 0.24 + d, 0.16));
     else if (id === 'poke-app') [78, 83, 86].forEach((m, i) => tone(fx, organ, m, t + 0.24 + i * 0.07, 0.05, 0.05, 0.005, 0.3));
+    else if (id === 'happy-doomsday') [71, 73, 76, 78, 81, 83, 85].forEach((m, i) => bell(m, t + 0.20 + i * 0.05, 0.016));
     else if (id === 'vhs-restauratie') { thump(fx, t + 0.22, 170, 80, 0.10, 0.30); click(fx, t + 0.26, 0.30); burst(fx, t + 0.32, 0.55, 'bandpass', 500, 1500, 0.10, 3, 0.10); }
   }
   const digit = (d) => bell(71 + [0, 2, 3, 5, 7, 8, 10, 12, 14, 15][d], now(), 0.075);

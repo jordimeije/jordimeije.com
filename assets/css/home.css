@@ -137,6 +137,11 @@ h2{font-size:clamp(2.2rem,4.2vw,3.6rem);font-weight:200;line-height:1.04;letter-
 .game{flex-basis:44rem}
 .game form{display:grid;gap:.9rem;margin-top:1.2rem}
 .game label{font-weight:500}
+.days{display:flex;flex-wrap:wrap;gap:.5rem}
+.days button{min-width:64px;min-height:52px;padding:0 .8rem;border:0;border-radius:14px;background:#35124a;color:#fff;font-weight:600}
+.days .right{background:#ffa63d;color:#24132f}
+.days .wrong{background:#fff;color:#c2203a;box-shadow:inset 0 0 0 2px}
+.game .ask{font-size:clamp(1.4rem,3vw,2.2rem);font-weight:600;line-height:1.2}
 .digits{font-size:clamp(1.8rem,4vw,3.2rem);font-weight:500;letter-spacing:.08em;line-height:1.3;overflow-wrap:anywhere}
 .digits i{font-style:normal;color:#d9203a}
 .game input{width:100%;max-width:22rem;min-height:56px;padding:0 1rem;border:2px solid var(--field);border-radius:14px;font:500 1.4rem Lexend,system-ui,sans-serif;letter-spacing:.1em;color:inherit;background:#fff}
@@ -183,29 +188,39 @@ h2{font-size:clamp(2.2rem,4.2vw,3.6rem);font-weight:200;line-height:1.04;letter-
 .inside .brain{z-index:6;opacity:1;pointer-events:auto;transition:opacity .7s}
 
 /* ---------------------------------------------------------------- 2D */
-.page{width:min(100% - 2*var(--gut),1180px);margin-inline:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:clamp(40px,7vw,110px)}
+/* Links blijft de naam met het menu staan, rechts staan de boeken per soort op een plank. Een boek erbij schuift vanzelf aan. */
+.page{width:min(100% - 2*var(--gut),1320px);margin-inline:auto;display:grid;grid-template-columns:minmax(0,17rem) minmax(0,1fr);gap:clamp(40px,6vw,110px)}
 .page header{position:sticky;top:0;height:100vh;height:100svh;padding-block:clamp(36px,9vh,96px);display:flex;flex-direction:column;align-items:flex-start}
-.page h1{font-size:clamp(2.6rem,5vw,4.4rem)}
+.page h1{font-size:clamp(2.6rem,4.4vw,3.8rem)}
 .page header p{margin-top:1.2rem;color:var(--soft)}
 .page nav{display:grid;margin-block:auto;padding-block:1.5rem}
-.page nav a{display:flex;align-items:center;min-height:40px;text-decoration:none}
+.page nav a{display:flex;align-items:center;min-height:44px;text-decoration:none}
 .page nav a:hover{color:var(--gold);text-decoration:underline}
 .page main{padding-block:clamp(36px,9vh,96px)}
-.work{display:grid;grid-template-columns:minmax(0,15rem) minmax(0,1fr);gap:clamp(20px,3.4vw,48px);align-items:center;scroll-margin-top:9vh}
-.work+.work{margin-top:clamp(56px,10vh,110px)}
-.work .say p,.contact p{margin-top:1rem;max-width:30rem}
-.cover img{border-radius:3px 8px 8px 3px}
-.cover:hover img{outline:2px solid var(--gold);outline-offset:4px}
+.shelf{scroll-margin-top:clamp(24px,6vh,64px)}
+.shelf+.shelf{margin-top:clamp(56px,9vh,88px)}
+.shelf h2{font-size:clamp(1.6rem,2.4vw,2.1rem)}
+.shelf>.facts{margin-top:.5rem}
+.books{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,11rem),1fr));gap:clamp(28px,4vh,44px) clamp(18px,2.2vw,32px);margin-top:1.5rem}
+.work{scroll-margin-top:clamp(24px,6vh,64px);font-size:.95rem;line-height:1.5}
+.work .open{display:block;text-decoration:none}
+.work img{width:100%;border-radius:3px 8px 8px 3px;transition:translate .25s}
+.work h3{margin:.9rem 0 0;font-size:1.15rem;font-weight:500;line-height:1.3}
+.work .open:hover img{translate:0 -6px}
+.work .open:hover h3{color:var(--gold);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.25em}
+.work p{margin-top:.3rem}
+.work .facts a{display:inline-flex;align-items:center;min-height:44px;color:var(--gold)}
+.work .facts:not(:has(a)){padding-block:.6rem}
+.contact p{margin-top:1rem;max-width:30rem}
 .contact{margin-top:clamp(72px,14vh,150px);min-height:40vh;scroll-margin-top:9vh}
 
-/* laag scherm: het menu in twee kolommen, anders valt de knop eronder buiten beeld */
-@media(min-width:861px) and (max-height:860px){.page nav{grid-template-columns:auto auto;column-gap:2rem}}
 @media(max-width:860px){
   .page{display:block}
-  .page header{position:static;height:auto;padding-bottom:8px}
-  .page nav{display:none}
-  .page header .btn{margin-top:1.6rem}
-  .page main{padding-top:48px}
+  .page header{position:static;height:auto;padding-bottom:0}
+  .page nav{display:flex;flex-wrap:wrap;gap:0 1.4rem;margin:1.2rem 0 0;padding:0}
+  .page nav a{text-decoration:underline;text-decoration-color:rgb(255 244 230/.35)}
+  .page header .btn{margin-top:1rem}
+  .page main{padding-top:44px}
 }
 @media(max-aspect-ratio:5/4) and (min-width:761px){.flat{left:max(20px,50% - 2.9*var(--d));top:calc(50% - 1.75*var(--d))}}
 /* Telefoon rechtop. Dezelfde maten staan in journey.js en world.js (NARROW en LOW): pas ze samen aan.
@@ -309,10 +324,7 @@ h2{font-size:clamp(2.2rem,4.2vw,3.6rem);font-weight:200;line-height:1.04;letter-
   .turn button:active,.tools button:active{scale:.95}
 }
 @media(pointer:coarse){.page nav a,.vr{min-height:44px}}
-@media(max-width:560px){
-  .work{grid-template-columns:1fr;gap:22px}
-  .cover{width:min(62vw,15rem)}
-}
+@media(max-width:560px){.books{grid-template-columns:1fr 1fr}}
 @media(max-height:560px){
   .vr{left:auto;right:20px;translate:0}
   .is-choice .choice,.falling .choice{padding-top:3cqh}

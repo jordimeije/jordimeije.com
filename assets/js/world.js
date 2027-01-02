@@ -78,6 +78,11 @@ export function createWorld({ stage, sound }) {
       if (mine !== asked) return false;
       playPi(scene, (n, good) => sound.play(good ? 'digit' : 'wrong', n));
     }
+    if (id === 'happy-doomsday') {
+      const { playDays } = await import('./days.js');
+      if (mine !== asked) return false;
+      playDays(scene, (day, good) => sound.play(good ? 'digit' : 'wrong', day));
+    }
     return true;
   }
   // Past een bladzijde niet op het scherm, dan hangt hij iets verder weg; een lange kaart kan zelf schuiven.

@@ -20,6 +20,7 @@ const books = [
   { id: 'in2docs', side: -1, z: 1.75, row: -1, tint: [0.26, 0.004, 1.0], color: '#a64dff', world: 6, ink: [0.095, 0.004, 0.36], mark: [0.76, 0.58, 1.0] },
   { id: 'poke-app', side: -1, z: -1.7, row: -1, tint: [1.0, 0.139, 0.07], color: '#ff684c', world: 7, ink: [0.045, 0.020, 0.050], mark: [1.0, 0.139, 0.07] },
   { id: 'vhs-restauratie', side: 1, z: 1.3, row: -1, tint: [0.90, 0.76, 0.54], color: '#ffe2ad', world: 8, ink: [0.110, 0.036, 0.016], mark: [1.0, 0.50, 0.12] },
+  { id: 'happy-doomsday', side: 1, z: -1.3, row: 1, tint: [0.105, 0.017, 0.184], color: '#b06ae0', world: 9, ink: [0.062, 0.010, 0.120], mark: [1.0, 0.381, 0.047] },
 ];
 // Brein-CV is geen boek: het ligt achter een hele kast. z = 0 is recht naast je.
 const gap = { id: 'brein-cv', side: -1, z: 0, row: 0, color: '#36e0d0', size: 0.03 };
@@ -192,7 +193,7 @@ export async function createJourney({ sound, toPage, no3d, headset }) {
   // ---------------------------------------------------------------- knoppen voor de boeken
   const tags = finds.map((f, i) => {
     const b = document.createElement('button'), name = document.createElement('b');
-    name.textContent = document.querySelector(`#${f.id} h2`).textContent;
+    name.textContent = document.querySelector(`#${f.id} h3`).textContent;
     b.type = 'button'; b.className = i === GAP ? 'find wall' : 'find'; b.style.setProperty('--c', f.color);
     b.append(name);
     b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { hovered = i; dirty = true; } if (i !== GAP) fetchPage(f.id).catch(() => {}); });
